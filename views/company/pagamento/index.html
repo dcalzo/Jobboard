@@ -51,14 +51,14 @@
                 const comprovantePlataforma = typeof task[x].comprovantePlataforma === "string" && task[x].comprovantePlataforma.trim().length > 0;
                 const pagamentoPendente = task[x].column === "postRev" || task[x].column === "postEnd";
               %>
-                <%if( (pagamentoPendente || estadoPg == "postPag") && profissionalSel == task[x].developer || taskservice == task[x].titleService ){%>
+                <%if( (pagamentoPendente || task[x].column == "postRev") && profissional[0].email == task[x].developer ){%>
                   <option value="<%=task[x].titleService%>" <%= taskservice == task[x].titleService ? "selected" : "" %> ><%=task[x].titleService%></option>
                   <%tipoPagamento = task[x].tipoPagamento%>                  
                 <%}%>
               <%}%>
             </select> 
             <br /><br /> 
-            <% if (retornoPagamento && retornoPagamento.preview && retornoPagamento.tipo === "Prévia de transferência PagBank") { %>
+            <% if (retornoPagamento && retornoPagamento.preview && tipoPagamento === "bancodeposito") { %>
               <div style="width: 100%; height: 400px; overflow-y: scroll;">  
               <section>
                 <h2>PagBank transfer preview (not sent)</h2>
@@ -66,46 +66,15 @@
                 <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
                 <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
                 <p><b>Total due: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
-                <p>Status: <%= retornoPagamento.status %></p>
-                <p>Bank: <%= retornoPagamento.banco || "not provided" %></p>
-                <p>Branch: <%= retornoPagamento.agencia || "not provided" %></p>
-                <p>Account: <%= retornoPagamento.conta || "not provided" %></p>
-                <p>Account type: <%= retornoPagamento.tipoConta || "not provided" %></p>
-                <p>Account holder: <%= retornoPagamento.titular || "not provided" %></p>
-                <p>Simulation reason: <%= retornoPagamento.erro %></p>
+                <p>Status: <%= dadosPagamento.status %></p>
+                <p>Bank: <%= dadosPagamento.banco%></p>
+                <p>Branch: <%= dadosPagamento.agencia%></p>
+                <p>Account: <%= dadosPagamento.conta %></p>
+                <p>Account type: <%= dadosPagamento.tipoConta%></p>
+                <p>Account holder: <%= dadosPagamento.titular%></p>
               </section>
               </div>
-            <% } else if (retornoPagamento && retornoPagamento.id && retornoPagamento.status) { %>
-              <section>
-                <h2>PagBank bank transfer created</h2>
-                <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
-                <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
-                <p><b>Total transferred: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
-                <p>Status: <%= retornoPagamento.status %></p>
-                <p>Transfer ID: <%= retornoPagamento.id %></p>
-                <% if (retornoPagamento.endToEndId) { %>
-                  <p>End-to-end ID: <%= retornoPagamento.endToEndId %></p>
-                <% } %>
-              </section>
-            <% } else if (retornoPagamento && retornoPagamento.erro) { %>
-              <p><b><%= retornoPagamento.erro %></b></p>
-              <% if (retornoPagamento.codigo || retornoPagamento.status) { %>
-                <p>API error: <%= retornoPagamento.codigo || "not provided" %> (<%= retornoPagamento.status || "no status" %>)</p>
-              <% } %>
-              <% if (Array.isArray(retornoPagamento.detalhes) && retornoPagamento.detalhes.length) { %>
-                <p>Details:</p>
-                <ul>
-                  <% retornoPagamento.detalhes.forEach(function(detalhe) { %>
-                    <% const codigoDetalhe = detalhe && typeof detalhe === "object" ? detalhe.code || detalhe.error || "Error" : "Error"; %>
-                    <% const mensagemDetalhe = detalhe && typeof detalhe === "object" ? detalhe.description || detalhe.message || "" : detalhe; %>
-                    <li><%= codigoDetalhe %>: <%= mensagemDetalhe %></li>
-                  <% }); %>
-                </ul>
-              <% } %>
-            <% } %>
-            <br /><br />
-            <%if(taskservice != "" && tipoPagamento != ""){%>  
-              <%if(tipoPagamento == "PIX"){%>                 
+            <%} else if(tipoPagamento == "PIX"){%>                 
                   <section>
                     <% if (retornoPagamento && retornoPagamento.qrCodeBase64) { %>                     
                       <div style="width: 100%; height: 400px; overflow-y: scroll;">                        
@@ -137,7 +106,7 @@
                     </div>
                   <%}%>     
                 </section>                              
-              <%}else if(tipoPagamento == "Bitcoin"){%>
+            <%}else if(tipoPagamento == "Bitcoin"){%>
                 <%if (retornoPagamento && retornoPagamento.paymentUrl) { %>
                   <section>
                     <h2>Bitcoin payment via Lightning Network</h2>
@@ -156,7 +125,7 @@
                     <p>Invoice ID: <%= retornoPagamento.invoiceId %></p>
                   </section>
                 <%}%>
-              <%}%>
+            <%}%>
               <%task.map(function(dado){%>
                 <%if(dado.titleService == taskservice){%> 
                   <label>
@@ -210,7 +179,6 @@
                   <input type="submit" id="buttonPay" name="buttonPay" value="Pay" />
                 <%}%>
               <%})%>
-            <%}%>
           <br />     
           <br /><br /> 
         </td>
