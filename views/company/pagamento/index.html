@@ -18,6 +18,13 @@
             document.getElementById('paymentForm').submit();
           }
         }
+
+        document.addEventListener("DOMContentLoaded", function() {
+          const encryptedParams = "<%- typeof encryptedParams !== 'undefined' ? encryptedParams : '' %>";
+          if (encryptedParams) {
+            window.history.replaceState({}, document.title, "/?q=" + encryptedParams);
+          }
+        });
       </script>
     </head>
     <body class="payment-details-page">

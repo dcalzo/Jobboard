@@ -87,22 +87,6 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
     const { task, profissional, contasPagamentos } = models;
     let comprovante = "";
 
-    // If professional and service selected via form submission, redirect with encrypted URL containing selections
-    if ((req.query.profissionalSel || req.query.taskservice) && !req.query.buttonPay) {
-        const newParams = {
-            typeuser: req.query.typeuser,
-            email: req.query.email,
-            senha: req.query.senha,
-            menu: 'fincadCont',
-            profissionalSel: req.query.profissionalSel || '',
-            taskservice: req.query.taskservice || ''
-        };
-        const newEncryptedParams = urlEncryption.encryptQuery(newParams);
-        return {
-            redirect: `/?q=${encodeURIComponent(newEncryptedParams)}`
-        };
-    }
-
     if (req.query.buttonPay == "Pay" || req.query.buttonPay == "Pagar") {
         if (req.query.tipoPagamento == "PIX") {
             let tarefaPagamento;
@@ -220,7 +204,27 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
     const tasks = await task.find({ email: req.query.email }).sort({ "_id": 1 }).exec();
     const desenvolvedoresPagamento = tasks.filter((t) => t.developer && ["postRev", "postEnd"].includes(t.column)).map((t) => t.developer);
     const profissionais = await profissional.find({ email: { $in: desenvolvedoresPagamento } }).sort({ "_id": 1 }).exec();
-    const pagamentos = await contasPagamentos.find({ email: req.query.profissionalSel }).sort({ "_id": 1 }).exec();
+
+    // Obter o email do profissional selecionado ou a partir das tarefas/profissionais disponíveis
+    const profSel = profissionais.find((p) => p.email === req.query.profissionalSel || p.nome === req.query.profissionalSel);
+    const emailProfissional = profSel 
+        ? profSel.email 
+        : (req.query.profissionalSel 
+            || req.query.emailDev 
+            || tasks.find((t) => (req.query.taskservice && t.titleService === req.query.taskservice) || (req.query.idtask && t.idtask == req.query.idtask))?.developer 
+            || (profissionais.length > 0 ? profissionais[0].email : null));
+
+    const pagamentos = emailProfissional 
+        ? await contasPagamentos.find({ email: emailProfissional, tipo: req.query.tipoPagamento || { $exists: true } }).sort({ "_id": 1 }).exec()
+        : [];
+
+    if (pagamentos && pagamentos.length > 0) {
+        const principal = pagamentos[0].toObject ? pagamentos[0].toObject() : pagamentos[0];
+        Object.assign(pagamentos, principal, {
+            conta: principal.numeroConta || principal.conta,
+            titular: principal.nome || principal.titular
+        });
+    }
 
     return {
         template: "company/pagamento/index",
@@ -229,7 +233,7 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
             idtask: req.query.idtask,
             dadosPagamento: pagamentos,
             task: tasks,
-            profissionalSel: req.query.profissionalSel,
+            profissionalSel: req.query.profissionalSel || emailProfissional,
             taskservice: req.query.taskservice,
             estadoPg: req.query.estadoPg,
             typeuser: req.query.typeuser,
@@ -242,7 +246,9 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
                 typeuser: req.query.typeuser,
                 email: req.query.email,
                 senha: req.query.senha,
-                menu: 'fincadCont'
+                menu: 'fincadCont',
+                profissionalSel: req.query.profissionalSel || '',
+                taskservice: req.query.taskservice || ''
             })
         }
     };
