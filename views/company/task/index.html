@@ -44,7 +44,7 @@
       </table>  
       </form><br /> <br />   
        <% if (msg) { %>
-          <p class="payment-save-success" role="<%= msg === 'Please fill in all fields and select a payment method.' ? 'alert' : 'status' %>" style="font-size: 30;" aria-live="polite"><%= msg %></p>
+          <p class="payment-save-success" role="<%= msg === 'Please fill in all fields and select a payment method.' ? 'alert' : 'status' %>" aria-live="polite"><%= msg %></p>
           <script>
             window.setTimeout(function() {
               var message = document.querySelector(".payment-save-success");

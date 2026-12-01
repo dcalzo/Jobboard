@@ -92,24 +92,51 @@ body.payment-details-page .about-menu a[href*="menu=fincadCont"]{
     font-family: Arial, Helvetica, sans-serif;
 }
 
+.payment-save-success,
 body.payment-details-page .payment-save-success,
 body.professional-profile-page .payment-save-success,
+body.company-profile-page .payment-save-success,
+body.company-task-page .payment-save-success,
 body.bug-report-page .payment-save-success{
     position: fixed;
     top: 16px;
     left: 50%;
     z-index: 1000;
-    width: fit-content;
+    width: fit-content !important;
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
     margin: 0;
-    padding: 10px 16px;
+    padding: 12px 20px;
     transform: translateX(-50%);
     border-radius: 8px;
     background-color: #ffffff;
     color: #246b36;
     font-weight: bold;
+    font-size: 16px;
     box-shadow: 0 2px 8px rgba(0, 67, 110, 0.2);
+    border: 1px solid #c8e6c9;
+}
+
+.payment-save-success[role="alert"],
+body.payment-details-page .payment-save-success[role="alert"],
+body.professional-profile-page .payment-save-success[role="alert"],
+body.company-profile-page .payment-save-success[role="alert"],
+body.company-task-page .payment-save-success[role="alert"],
+body.bug-report-page .payment-save-success[role="alert"]{
+    color: #b00020;
+    border-color: #ffcdd2;
+    background-color: #ffffff;
+}
+
+.payment-save-success[role="status"],
+body.payment-details-page .payment-save-success[role="status"],
+body.professional-profile-page .payment-save-success[role="status"],
+body.company-profile-page .payment-save-success[role="status"],
+body.company-task-page .payment-save-success[role="status"],
+body.bug-report-page .payment-save-success[role="status"]{
+    color: #246b36;
+    border-color: #c8e6c9;
+    background-color: #ffffff;
 }
 
 body.earnings-background{
@@ -1105,11 +1132,23 @@ body.chat-page .chatSendButton:focus{
     cursor: pointer;
     font-size: 32px;
     line-height: 1;
+    display: inline-block;
+}
+
+.rating label::before{
+    content: "\2606";
 }
 
 .rating input:checked ~ label,
 .rating label:hover,
 .rating label:hover ~ label{
+    color: #f5b301;
+}
+
+.rating input:checked ~ label::before,
+.rating label:hover::before,
+.rating label:hover ~ label::before{
+    content: "\2605";
     color: #f5b301;
 }
 

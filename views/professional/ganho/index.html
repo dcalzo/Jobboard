@@ -185,6 +185,14 @@
               <input type="hidden" id="email" name="email" value="<%=email%>" />              
               <input type="hidden" id="senha" name="senha" value="<%=senha%>" />
               <input type="hidden" id="menu" name="menu" value="ganho" />
+              <script>
+                $(document).ready(function() {
+                  $('#avaliarContratanteModal').on('show.bs.modal', function () {
+                    var form = this.querySelector('form');
+                    if (form) form.reset();
+                  });
+                });
+              </script>
         </div>
     </body>
 </html>

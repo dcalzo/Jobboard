@@ -55,7 +55,7 @@
                         <input type="submit" id="alteraContractor" name="alteraContractor" value="Alterar" style="width: 15%;"/>        
                       </form>
                        <% if (mensagem) { %>
-                        <p class="payment-save-success" role="<%= mensagem === 'Please fill in all fields and select a payment method.' ? 'alert' : 'status' %>" style="font-size: 30;" aria-live="polite"><%= mensagem %></p>
+                        <p class="payment-save-success" role="<%= mensagem === 'Please fill in all fields and select a payment method.' ? 'alert' : 'status' %>" aria-live="polite"><%= mensagem %></p>
                         <script>
                           window.setTimeout(function() {
                             var message = document.querySelector(".payment-save-success");

@@ -83,7 +83,10 @@
                                                     )">
                                                         <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                         <b>Company:</b><br />
-                                                        <b><%=taskList[x].company%></b>
+                                                        <b><%=taskList[x].company%></b>    
+                                                        <br /><br />  
+                                                        <b>Value:</b><br />
+                                                        <b>$<%=taskList[x].valor%></b>
                                             </button>
                                         <%}%>  
                                     <%}%>  
@@ -116,7 +119,11 @@
                                                                 )">
                                                                 <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                                 <b>Company:</b><br />
-                                                                <b><%=taskList[x].company%></b>
+                                                                <b><%=taskList[x].company%></b><br /><br />
+                                                                <b>Developer:</b><br />
+                                                                <b><%=taskList[x].developer%></b><br /><br />
+                                                                <b>Value:</b><br />
+                                                                <b>$<%=taskList[x].valor%></b><br /><br />
                                                         </button>
                                             <%}%> 
                                         <%}%> 
@@ -153,7 +160,11 @@
                                                                 <a onclick="event.stopPropagation()" href="?id=<%=taskList[x]._id%>&menu=fincadCont&senha=<%=senha%>&email=<%=email%>&typeuser=<%=typeuser%>&column=postRev&count=<%=taskList[x].idtask%>">
                                                                      cadastro financeiro
                                                                 </a>
-                                                            <%}%>
+                                                            <%}%><br /><br />
+                                                            <b>Developer:</b><br />
+                                                            <b><%=taskList[x].developer%></b><br /><br />
+                                                            <b>Value:</b><br />
+                                                            <b>$<%=taskList[x].valor%></b>
                                                     </button>
                                             <%}%> 
                                         <%}%> 
@@ -182,7 +193,11 @@
                                                             )">
                                                              <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                              <b>Company:</b><br />
-                                                             <b><%=taskList[x].company%></b>
+                                                             <b><%=taskList[x].company%></b><br /><br />
+                                                             <b>Developer:</b><br />
+                                                             <b><%=taskList[x].developer%></b><br /><br />
+                                                             <b>Value:</b><br />
+                                                             <b>$<%=taskList[x].valor%></b>
                                                     </button>
                                                 <%}%>  
                                             <%}%> 

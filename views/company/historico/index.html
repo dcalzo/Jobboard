@@ -284,6 +284,13 @@
                   document.getElementById("developer").innerHTML = developer;
                   document.getElementById("emailTask").innerHTML = email;
                 }
+
+                $(document).ready(function() {
+                  $('#avaliarProfissionalModal').on('show.bs.modal', function () {
+                    var form = this.querySelector('form');
+                    if (form) form.reset();
+                  });
+                });
                 </script>
               <div class="container" style="width: 200px;">
                 <div class="modal fade" id="myModal" role="dialog">
