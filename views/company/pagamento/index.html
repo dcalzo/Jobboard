@@ -8,10 +8,56 @@
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
       <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>      
       <title>Board Jobs (Payments)</title>
+      <script type="application/json" id="paymentPageData"><%- JSON.stringify({
+        allTasks: (task || [])
+          .filter(t => t && t.developer && ["postRev", "postEnd"].includes(t.column))
+          .map(t => ({ titleService: t.titleService, developer: t.developer })),
+        currentSelectedProf: profissionalSel || '',
+        encryptedParams: typeof encryptedParams !== 'undefined' ? encryptedParams : ''
+      }) %></script>
       <script>
-        function handleSelectionChange() {
-          const profissionalSel = document.getElementById('profissionalSel').value;
-          const taskservice = document.getElementById('taskservice').value;
+        const paymentPageData = JSON.parse(document.getElementById('paymentPageData').textContent);
+        const allTasks = paymentPageData.allTasks;
+        let currentSelectedProf = paymentPageData.currentSelectedProf;
+
+        function handleSelectionChange(source) {
+          const profSelect = document.getElementById('profissionalSel');
+          const taskSelect = document.getElementById('taskservice');
+          if (!profSelect || !taskSelect) return;
+
+          const selectedProf = profSelect.value;
+          const isProfChange = source === 'profissional' ||
+            selectedProf !== currentSelectedProf ||
+            (typeof event !== 'undefined' && event && event.target === profSelect);
+
+          if (isProfChange) {
+            currentSelectedProf = selectedProf;
+            taskSelect.innerHTML = '<option value=""></option>';
+
+            if (selectedProf) {
+              const matchingTasks = allTasks.filter(function(t) {
+                return t.developer === selectedProf;
+              });
+
+              matchingTasks.forEach(function(t) {
+                const opt = document.createElement('option');
+                opt.value = t.titleService;
+                opt.textContent = t.titleService;
+                taskSelect.appendChild(opt);
+              });
+
+              if (matchingTasks.length > 0) {
+                taskSelect.value = matchingTasks[0].titleService;
+              } else {
+                taskSelect.value = '';
+              }
+            } else {
+              taskSelect.value = '';
+            }
+          }
+
+          const profissionalSel = profSelect.value;
+          const taskservice = taskSelect.value;
           
           // Submit the form to create encrypted URL with selections
           if (profissionalSel && taskservice) {
@@ -20,7 +66,7 @@
         }
 
         document.addEventListener("DOMContentLoaded", function() {
-          const encryptedParams = "<%- typeof encryptedParams !== 'undefined' ? encryptedParams : '' %>";
+          const encryptedParams = paymentPageData.encryptedParams;
           if (encryptedParams) {
             window.history.replaceState({}, document.title, "/?q=" + encryptedParams);
           }
@@ -44,23 +90,30 @@
           </td>
           <td id="conteudo" name="conteudo" style="width: 80%;">
             Professional:
-            <select  name="profissionalSel" id="profissionalSel" onchange="handleSelectionChange()">
+            <select  name="profissionalSel" id="profissionalSel" onchange="handleSelectionChange('profissional')">
               <option value="" <%= profissionalSel ? "" : "selected" %>></option>
               <%for(var x=0;x < profissional.length;x++){%>
                 <option value="<%=profissional[x].email%>" <%= profissionalSel == profissional[x].email ? "selected" : "" %>><%=profissional[x].nome%></option>
               <%}%>
             </select>
             Service:
-            <select  name="taskservice" id="taskservice" onchange="handleSelectionChange()">
-              <option value="" ></option>
+            <select  name="taskservice" id="taskservice" onchange="handleSelectionChange('task')">
+              <option value="" <%= taskservice ? "" : "selected" %>></option>
+              <%
+                const currentProf = profissionalSel || (profissional && profissional[0] ? profissional[0].email : '');
+                const selectedTaskObj = task.find(t => t.titleService == taskservice && t.developer == currentProf) || task.find(t => t.titleService == taskservice);
+                if (selectedTaskObj && selectedTaskObj.tipoPagamento) {
+                  tipoPagamento = selectedTaskObj.tipoPagamento;
+                }
+              %>
               <%for(var x=0;x<task.length;x++){
                 const comprovanteProfissional = typeof task[x].comprovante === "string" && task[x].comprovante.trim().length > 0;
                 const comprovantePlataforma = typeof task[x].comprovantePlataforma === "string" && task[x].comprovantePlataforma.trim().length > 0;
                 const pagamentoPendente = task[x].column === "postRev" || task[x].column === "postEnd";
               %>
-                <%if( (pagamentoPendente || task[x].column == "postRev") && profissional[0].email == task[x].developer ){%>
+                <%if( pagamentoPendente && currentProf == task[x].developer ){%>
                   <option value="<%=task[x].titleService%>" <%= taskservice == task[x].titleService ? "selected" : "" %> ><%=task[x].titleService%></option>
-                  <%tipoPagamento = task[x].tipoPagamento%>                  
+                  <% if (taskservice == task[x].titleService) { tipoPagamento = task[x].tipoPagamento; } %>
                 <%}%>
               <%}%>
             </select> 

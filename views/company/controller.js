@@ -84,6 +84,13 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
     criarPagamentoBitcoinLightning, criarPreviaPagamentoBitcoin, criarTransferenciaPagBank, 
     criarPreviaTransferenciaPagBank, lerDadosBancarios }) {
     
+    if (Array.isArray(req.query.profissionalSel)) {
+        req.query.profissionalSel = req.query.profissionalSel.find(Boolean) || "";
+    }
+    if (Array.isArray(req.query.taskservice)) {
+        req.query.taskservice = req.query.taskservice.find(Boolean) || "";
+    }
+
     const { task, profissional, contasPagamentos } = models;
     let comprovante = "";
 
