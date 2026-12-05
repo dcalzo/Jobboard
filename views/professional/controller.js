@@ -290,7 +290,7 @@ async function handlePagamento(req, models, dependencies) {
     
     try {
         // Handle new payment account registration
-        if (req.query.cadastraPagamento === "Save" || req.query.cadastraPagamento === "Salvar Conta") {
+        if (req.query.cadastraPagamento === "Save" || req.query.cadastraPagamento === "Save Payment") {
             try {
                 await contasPagamentos.collection.insertMany([{
                     nome: req.query.nome,
@@ -318,7 +318,7 @@ async function handlePagamento(req, models, dependencies) {
         }
         
         // Handle payment account update
-        if (req.query.cadastraPagamento === "Update Payment" || req.query.cadastraPagamento === "Alterar Pagamento") {
+        if (req.query.cadastraPagamento === "Update Payment" || req.query.cadastraPagamento === "Update Payment") {
             try {
                 const resultado = await contasPagamentos.collection.updateOne(
                     {

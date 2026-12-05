@@ -2,6 +2,7 @@ const express = require("express");
 const axios = require("axios");
 const mongoose = require("mongoose");
 const path = require("path");
+const fs = require("fs");
 const contratante = require("./contratante");
 const task = require("./task.js");
 const contabilidade = require("./contabilidade.js");
@@ -93,6 +94,14 @@ app.set("views", path.join(__dirname,"/views"));
 app.use("/images", express.static(path.join(__dirname, "images")));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+const faviconPath = path.join(__dirname, "public", "favicon.ico");
+app.get("/favicon.ico", (req, res) => {
+    if (fs.existsSync(faviconPath)) {
+        return res.sendFile(faviconPath);
+    }
+    return res.sendFile(path.join(__dirname, "images", "logo-caju.svg"));
+});
 
 app.use((req, res, next) => {
     const send = res.send;
@@ -567,6 +576,9 @@ app.get("/", async (req,res)=>{
 
 // Middleware para logar requisições 404
 app.use((req, res, next) => {
+    if (req.path === "/favicon.ico") {
+        return res.status(204).end();
+    }
     console.error(`⚠️  404 Not Found: ${req.method} ${req.path}`);
     res.status(404).send("Página não encontrada");
 });
