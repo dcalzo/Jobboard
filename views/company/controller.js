@@ -213,13 +213,18 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
     const profissionais = await profissional.find({ email: { $in: desenvolvedoresPagamento } }).sort({ "_id": 1 }).exec();
 
     // Obter o email do profissional selecionado ou a partir das tarefas/profissionais disponíveis
-    const profSel = profissionais.find((p) => p.email === req.query.profissionalSel || p.nome === req.query.profissionalSel);
+    const profSel = req.query.profissionalSel
+        ? profissionais.find((p) => p.email === req.query.profissionalSel || p.nome === req.query.profissionalSel)
+        : null;
     const emailProfissional = profSel 
         ? profSel.email 
         : (req.query.profissionalSel 
             || req.query.emailDev 
             || tasks.find((t) => (req.query.taskservice && t.titleService === req.query.taskservice) || (req.query.idtask && t.idtask == req.query.idtask))?.developer 
-            || (profissionais.length > 0 ? profissionais[0].email : null));
+            || "");
+
+    const taskObj = tasks.find((t) => (req.query.taskservice && t.titleService === req.query.taskservice) || (req.query.idtask && t.idtask == req.query.idtask));
+    const taskservice = req.query.taskservice || (req.query.idtask && taskObj ? taskObj.titleService : "");
 
     const pagamentos = emailProfissional 
         ? await contasPagamentos.find({ email: emailProfissional, tipo: req.query.tipoPagamento || { $exists: true } }).sort({ "_id": 1 }).exec()
@@ -240,8 +245,8 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
             idtask: req.query.idtask,
             dadosPagamento: pagamentos,
             task: tasks,
-            profissionalSel: req.query.profissionalSel || emailProfissional,
-            taskservice: req.query.taskservice,
+            profissionalSel: req.query.profissionalSel || emailProfissional || "",
+            taskservice: taskservice,
             estadoPg: req.query.estadoPg,
             typeuser: req.query.typeuser,
             nome: req.query.nome,
@@ -254,8 +259,8 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
                 email: req.query.email,
                 senha: req.query.senha,
                 menu: 'fincadCont',
-                profissionalSel: req.query.profissionalSel || '',
-                taskservice: req.query.taskservice || ''
+                profissionalSel: req.query.profissionalSel || emailProfissional || '',
+                taskservice: taskservice || ''
             })
         }
     };

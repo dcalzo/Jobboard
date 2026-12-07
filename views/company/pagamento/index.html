@@ -62,6 +62,8 @@
           // Submit the form to create encrypted URL with selections
           if (profissionalSel && taskservice) {
             document.getElementById('paymentForm').submit();
+          } else if (!profissionalSel && source === 'profissional') {
+            document.getElementById('paymentForm').submit();
           }
         }
 
@@ -100,8 +102,10 @@
             <select  name="taskservice" id="taskservice" onchange="handleSelectionChange('task')">
               <option value="" <%= taskservice ? "" : "selected" %>></option>
               <%
-                const currentProf = profissionalSel || (profissional && profissional[0] ? profissional[0].email : '');
-                const selectedTaskObj = task.find(t => t.titleService == taskservice && t.developer == currentProf) || task.find(t => t.titleService == taskservice);
+                const currentProf = profissionalSel || '';
+                const selectedTaskObj = (currentProf && taskservice)
+                  ? (task.find(t => t.titleService == taskservice && t.developer == currentProf) || task.find(t => t.titleService == taskservice))
+                  : null;
                 if (selectedTaskObj && selectedTaskObj.tipoPagamento) {
                   tipoPagamento = selectedTaskObj.tipoPagamento;
                 }
@@ -111,7 +115,7 @@
                 const comprovantePlataforma = typeof task[x].comprovantePlataforma === "string" && task[x].comprovantePlataforma.trim().length > 0;
                 const pagamentoPendente = task[x].column === "postRev" || task[x].column === "postEnd";
               %>
-                <%if( pagamentoPendente && currentProf == task[x].developer ){%>
+                <%if( pagamentoPendente && currentProf && currentProf == task[x].developer ){%>
                   <option value="<%=task[x].titleService%>" <%= taskservice == task[x].titleService ? "selected" : "" %> ><%=task[x].titleService%></option>
                   <% if (taskservice == task[x].titleService) { tipoPagamento = task[x].tipoPagamento; } %>
                 <%}%>
