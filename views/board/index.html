@@ -85,7 +85,7 @@
                                                         <b>Company:</b><br />
                                                         <b><%=taskList[x].company%></b>    
                                                         <br /><br />  
-                                                        <b>Value:</b><br />
+                                                        <b>Value:</b>
                                                         <b>$<%=taskList[x].valor%></b>
                                             </button>
                                         <%}%>  
@@ -95,7 +95,7 @@
                                 <td class="columntable">  
                                     <div class="board-column" data-column="postDev" style="width: 320px; height: 499px; overflow-y: scroll;" ondragover="allowDrop(event)" ondrop="dropTask(event)">
                                             <%for(let x = 0; x < taskList.length; x++ ){%>
-                                                <%if(taskList[x].column=="postDev"){%>
+                                                <%if(taskList[x].column=="postDev" && (email==taskList[x].developer || email==taskList[x].company)){%>
                                                         <button
                                                             type="button"
                                                             class="postDev task-card" data-toggle="modal" data-target="#myModal"
@@ -121,8 +121,8 @@
                                                                 <b>Company:</b><br />
                                                                 <b><%=taskList[x].company%></b><br /><br />
                                                                 <b>Developer:</b><br />
-                                                                <b><%=taskList[x].developer%></b><br /><br />
-                                                                <b>Value:</b><br />
+                                                                <b><%=taskList[x].developer%></b><br />
+                                                                <b>Value:</b>
                                                                 <b>$<%=taskList[x].valor%></b><br /><br />
                                                         </button>
                                             <%}%> 
@@ -132,7 +132,7 @@
                                 <td class="columntable">
                                     <div class="board-column" data-column="postRev" style="width: 280px; height: 499px; overflow-y: scroll;" ondragover="allowDrop(event)" ondrop="dropTask(event)">
                                         <%for(let x = 0; x < taskList.length; x++ ){%>
-                                            <%if(taskList[x].column=="postRev"){%>
+                                            <%if(taskList[x].column=="postRev" && (email==taskList[x].developer || email==taskList[x].company)){%>
                                                     <button
                                                         type="button"
                                                         class="postRev task-card" data-toggle="modal" data-target="#myModal"
@@ -160,11 +160,10 @@
                                                                 <a onclick="event.stopPropagation()" href="?id=<%=taskList[x]._id%>&menu=fincadCont&senha=<%=senha%>&email=<%=email%>&typeuser=<%=typeuser%>&column=postRev&count=<%=taskList[x].idtask%>">
                                                                      cadastro financeiro
                                                                 </a>
-                                                            <%}%><br /><br />
+                                                            <%}%><br />
                                                             <b>Developer:</b><br />
-                                                            <b><%=taskList[x].developer%></b><br /><br />
-                                                            <b>Value:</b><br />
-                                                            <b>$<%=taskList[x].valor%></b>
+                                                            <b><%=taskList[x].developer%></b><br />
+                                                            <b>Value:</b><b>$<%=taskList[x].valor%></b><br />
                                                     </button>
                                             <%}%> 
                                         <%}%> 
@@ -173,7 +172,7 @@
                                 <td class="columntable">
                                     <div class="board-column" data-column="postEnd" style="width: 280px; height: 499px; overflow-y: scroll;" ondragover="allowDrop(event)" ondrop="dropTask(event)">
                                             <%for(let x = 0; x < taskList.length; x++ ){%>
-                                                <%if(taskList[x].column=="postEnd"){%>                                                    
+                                                <%if(taskList[x].column=="postEnd" && (email==taskList[x].developer || email==taskList[x].company)){%>                                                    
                                                       <button
                                                          type="button"
                                                          style="height: 150px; margin-bottom: 10px;"
@@ -193,11 +192,11 @@
                                                             )">
                                                              <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                              <b>Company:</b><br />
-                                                             <b><%=taskList[x].company%></b><br /><br />
+                                                             <b><%=taskList[x].company%></b><br />
                                                              <b>Developer:</b><br />
-                                                             <b><%=taskList[x].developer%></b><br /><br />
-                                                             <b>Value:</b><br />
-                                                             <b>$<%=taskList[x].valor%></b>
+                                                             <b><%=taskList[x].developer%></b><br />
+                                                             <b>Value:</b>
+                                                             <b>$<%=taskList[x].valor%></b><br /><br />
                                                     </button>
                                                 <%}%>  
                                             <%}%> 
