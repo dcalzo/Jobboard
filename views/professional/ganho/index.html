@@ -51,9 +51,15 @@
                         <td style="width: 25%; border: 1px solid #020202; margin-left: 0px;">                          
                           <% if (task.comprovante !== undefined && task.comprovante.trim() !== "") { %>
                             <p style="color: green;">Paid</p>
-                            <p style="color: green;">
-                              Receipt:<br /><%=task.comprovante%>
-                            </p>
+                            <% if (task.comprovante.startsWith("data:") || task.comprovante.endsWith(".pdf") || task.comprovante.startsWith("http")) { %>
+                              <a href="<%=task.comprovante%>" download="comprovante_<%=task.idtask || 'pagamento'%>.pdf" target="_blank" style="color: #337ab7; text-decoration: underline; font-weight: bold;">
+                                Download PDF Receipt
+                              </a>
+                            <% } else { %>
+                              <p style="color: green;">
+                                Receipt:<br /><%=task.comprovante%>
+                              </p>
+                            <% } %>
                           <% } else { %>
                             <p style="color: red;">Wait</p>
                           <% } %>
