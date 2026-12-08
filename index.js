@@ -92,8 +92,8 @@ app.set("view engine", "html");
 app.use("/public", express.static(path.join(__dirname,"public")));
 app.set("views", path.join(__dirname,"/views"));
 app.use("/images", express.static(path.join(__dirname, "images")));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 const faviconPath = path.join(__dirname, "public", "favicon.ico");
 app.get("/favicon.ico", (req, res) => {

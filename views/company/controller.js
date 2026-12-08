@@ -396,22 +396,41 @@ async function handleConcluidos(req, models, { salvarLancamentoContabilidade }) 
             const idsTask = Number.isFinite(idtaskNumero)
                 ? [idtaskTexto, idtaskNumero]
                 : [idtaskTexto];
-            const comprovanteProfissional = typeof req.query.comprovante === "string" &&
-                req.query.comprovante.trim().length > 0;
-            const comprovantePlataforma = typeof req.query.comprovantePlataforma === "string" &&
-                req.query.comprovantePlataforma.trim().length > 0;
 
-            await task.collection.updateOne({
-                email: req.query.email,
-                idtask: { $in: idsTask }
-            }, {
-                $set: {
-                    column: comprovanteProfissional && comprovantePlataforma ? "postEnd" : "postRev",
-                    comprovante: req.query.comprovante,
-                    comprovantePlataforma: req.query.comprovantePlataforma
+            const filtro = req.query.id
+                ? { _id: req.query.id }
+                : { email: req.query.email, idtask: { $in: idsTask } };
+
+            const updateFields = {};
+
+            const apenasProfissional = req.query.contabilidade === "comprovante" ||
+                (req.query.comprovante !== undefined && req.query.comprovantePlataforma === undefined);
+            const apenasPlataforma = req.query.contabilidade === "comprovantePlataforma" ||
+                (req.query.comprovantePlataforma !== undefined && req.query.comprovante === undefined);
+
+            if (apenasProfissional) {
+                if (req.query.comprovante !== undefined) {
+                    updateFields.comprovante = req.query.comprovante;
                 }
-            });
-            console.log("task atualizada");
+            } else if (apenasPlataforma) {
+                if (req.query.comprovantePlataforma !== undefined) {
+                    updateFields.comprovantePlataforma = req.query.comprovantePlataforma;
+                }
+            } else {
+                if (req.query.comprovante !== undefined) {
+                    updateFields.comprovante = req.query.comprovante;
+                }
+                if (req.query.comprovantePlataforma !== undefined) {
+                    updateFields.comprovantePlataforma = req.query.comprovantePlataforma;
+                }
+            }
+
+            updateFields.column = "postEnd";
+
+            await task.updateOne(filtro, {
+                $set: updateFields
+            }).exec();
+            console.log("task atualizada com column postEnd");
         } catch (e) {
             console.log("Erro: " + e.message);
         }
@@ -424,13 +443,15 @@ async function handleConcluidos(req, models, { salvarLancamentoContabilidade }) 
             const idsTask = Number.isFinite(idtaskNumero)
                 ? [idtaskTexto, idtaskNumero]
                 : [idtaskTexto];
-            const servico = await task.collection.findOne({
-                email: req.query.email,
-                idtask: { $in: idsTask },
-                developer: req.query.developer
-            });
+            const servico = req.query.id
+                ? await task.findById(req.query.id).exec()
+                : await task.findOne({
+                    email: req.query.email,
+                    idtask: { $in: idsTask },
+                    developer: req.query.developer
+                }).exec();
 
-            if (!idtaskTexto || !servico) {
+            if (!servico) {
                 return {
                     error: "Serviço não encontrado para contabilizar o pagamento.",
                     statusCode: 404
@@ -467,12 +488,14 @@ async function handleConcluidos(req, models, { salvarLancamentoContabilidade }) 
             const idsTask = Number.isFinite(idtaskNumero)
                 ? [idtaskTexto, idtaskNumero]
                 : [idtaskTexto];
-            const servico = await task.collection.findOne({
-                email: req.query.email,
-                idtask: { $in: idsTask }
-            });
+            const servico = req.query.id
+                ? await task.findById(req.query.id).exec()
+                : await task.findOne({
+                    email: req.query.email,
+                    idtask: { $in: idsTask }
+                }).exec();
 
-            if (!idtaskTexto || !servico) {
+            if (!servico) {
                 return {
                     error: "Serviço não encontrado para contabilizar a taxa da plataforma.",
                     statusCode: 404

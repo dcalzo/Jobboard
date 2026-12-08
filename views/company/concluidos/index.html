@@ -8,11 +8,43 @@
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
       <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
       <title>Board Jobs (Completed Services)</title>
+      <style>
+        .btn-pdf-upload {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background-color: #f5f5f5;
+          color: #333;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          padding: 5px 12px;
+          font-size: 12px;
+          font-weight: normal;
+          cursor: pointer;
+          margin: 0 auto;
+          text-align: center;
+          user-select: none;
+          max-width: 95%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .btn-pdf-upload:hover {
+          background-color: #e6e6e6;
+          border-color: #adadad;
+        }
+        .btn-pdf-upload:active {
+          background-color: #dcdcdc;
+        }
+        .paymentStatusCol {
+          padding-right: 40px !important;
+        }
+      </style>
     </head>
     <body class="completed-services-page">
         <h1><b>Completed Services</b></h1><br />
         <div class="backForm">
-            <%=typeuser%>
             <table style="width: 100%;">
                 <tr>
                   <td style="width: 20%;">
@@ -37,7 +69,7 @@
                           <td style="width: 10%;">
                            Amount
                           </td>
-                          <td style="width: 10%;">
+                          <td class="paymentStatusCol" style="width: 10%; text-align: center; padding-right: 40px;">
                             Payment Status
                           </td>
                         </tr>
@@ -57,18 +89,50 @@
                             <td style="width: 10%;">
                               <%=task[x].valor%>
                             </td>
-                            <td style="width: 10%;">
+                            <td class="paymentStatusCol" style="width: 10%; text-align: center; vertical-align: middle; padding-right: 40px;">
                               <%if(task[x].column=="postRev" || task[x].column=="postEnd"){%>
-                                <input type="text" name="comprovante" id="comprovante" placeholder="Professional payment receipt" value="<%=task[x].comprovante%>" />
-                                <a href="?developer=<%=task[x].developer%>&contabilidade=comprovante&taskServ=altera&id=<%=task[x]._id%>&menu=concluidos&senha=<%=senha%>&email=<%=email%>&typeuser=<%=typeuser%>&column=postEnd&count=<%=task[x].idtask%>" onclick="return incluirComprovantes(this)">
-                                    Save professional payment receipt
-                                </a>
+                                <div style="margin-bottom: 12px; text-align: center;">
+                                  <label style="font-weight: normal; font-size: 11px; margin-bottom: 4px; display: block; text-align: center;">Professional receipt (PDF):</label>
+                                  <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 4px;">
+                                    <label class="btn-pdf-upload" title="Choose PDF file">
+                                      <span class="btn-pdf-text">Choose file</span>
+                                      <input type="file" accept="application/pdf, .pdf" data-target="comprovante" onchange="atualizarStatusPdf(this, 'comprovante')" style="display: none;" />
+                                    </label>
+                                  </div>
+                                  <input type="hidden" name="comprovante" id="comprovante_<%=task[x]._id%>" value="<%=task[x].comprovante || ''%>" />
+                                  <% if (task[x].comprovante) { %>
+                                    <% if (task[x].comprovante.startsWith('data:application/pdf') || task[x].comprovante.startsWith('data:') || task[x].comprovante.endsWith('.pdf')) { %>
+                                      <a href="<%=task[x].comprovante%>" target="_blank" download="comprovante_profissional_<%=task[x].idtask%>.pdf" style="font-size: 11px; color: #337ab7; display: block; margin-top: 2px; margin-bottom: 4px; text-align: center;">📄 View current receipt (PDF)</a>
+                                    <% } else { %>
+                                      <span style="font-size: 11px; color: #3c763d; display: block; margin-top: 2px; margin-bottom: 4px; text-align: center;">Receipt: <%=task[x].comprovante%></span>
+                                    <% } %>
+                                  <% } %>
+                                  <a href="?developer=<%=task[x].developer%>&contabilidade=comprovante&taskServ=altera&id=<%=task[x]._id%>&menu=concluidos&senha=<%=senha%>&email=<%=email%>&typeuser=<%=typeuser%>&column=postEnd&count=<%=task[x].idtask%>" onclick="return incluirComprovantes(this, 'comprovante')" style="display: block; text-align: center;">
+                                      Save professional payment receipt
+                                  </a>
+                                </div>
                               <%}%>
                               <%if(task[x].column=="postRev" || task[x].column=="postEnd" ){%>
-                                <input type="text" name="comprovantePlataforma" id="comprovantePlataforma" placeholder="Platform payment receipt" value="<%=task[x].comprovantePlataforma%>" />
-                                <a href="?developer=<%=task[x].developer%>&contabilidade=comprovantePlataforma&taskServ=altera&id=<%=task[x]._id%>&menu=concluidos&senha=<%=senha%>&email=<%=email%>&typeuser=<%=typeuser%>&column=postEnd&count=<%=task[x].idtask%>" onclick="return incluirComprovantes(this)">
-                                    Save platform payment receipt
-                                </a>
+                                <div style="margin-bottom: 12px; text-align: center;">
+                                  <label style="font-weight: normal; font-size: 11px; margin-bottom: 4px; display: block; text-align: center;">Platform receipt (PDF):</label>
+                                  <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 4px;">
+                                    <label class="btn-pdf-upload" title="Choose PDF file">
+                                      <span class="btn-pdf-text">Choose file</span>
+                                      <input type="file" accept="application/pdf, .pdf" data-target="comprovantePlataforma" onchange="atualizarStatusPdf(this, 'comprovantePlataforma')" style="display: none;" />
+                                    </label>
+                                  </div>
+                                  <input type="hidden" name="comprovantePlataforma" id="comprovantePlataforma_<%=task[x]._id%>" value="<%=task[x].comprovantePlataforma || ''%>" />
+                                  <% if (task[x].comprovantePlataforma) { %>
+                                    <% if (task[x].comprovantePlataforma.startsWith('data:application/pdf') || task[x].comprovantePlataforma.startsWith('data:') || task[x].comprovantePlataforma.endsWith('.pdf')) { %>
+                                      <a href="<%=task[x].comprovantePlataforma%>" target="_blank" download="comprovante_plataforma_<%=task[x].idtask%>.pdf" style="font-size: 11px; color: #337ab7; display: block; margin-top: 2px; margin-bottom: 4px; text-align: center;">📄 View current receipt (PDF)</a>
+                                    <% } else { %>
+                                      <span style="font-size: 11px; color: #3c763d; display: block; margin-top: 2px; margin-bottom: 4px; text-align: center;">Receipt: <%=task[x].comprovantePlataforma%></span>
+                                    <% } %>
+                                  <% } %>
+                                  <a href="?developer=<%=task[x].developer%>&contabilidade=comprovantePlataforma&taskServ=altera&id=<%=task[x]._id%>&menu=concluidos&senha=<%=senha%>&email=<%=email%>&typeuser=<%=typeuser%>&column=postEnd&count=<%=task[x].idtask%>" onclick="return incluirComprovantes(this, 'comprovantePlataforma')" style="display: block; text-align: center;">
+                                      Save platform payment receipt
+                                  </a>
+                                </div>
                               <%}%>
                             </td> 
                         </tr>
@@ -82,24 +146,111 @@
               <br />
         </div>
         <script>
-          function incluirComprovantes(link) {
-            const container = link.parentElement;
+          function atualizarStatusPdf(fileInput, targetName) {
+            const container = fileInput.closest('td') || fileInput.parentElement;
+            const hiddenInput = container.querySelector('input[name="' + targetName + '"]');
+            const label = fileInput.closest('label');
+            const labelText = label ? label.querySelector('.btn-pdf-text') : null;
+
+            if (fileInput.files && fileInput.files[0]) {
+              const file = fileInput.files[0];
+              if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please select a valid PDF file.');
+                fileInput.value = '';
+                if (labelText) labelText.textContent = 'Choose file';
+                if (label) label.title = 'Choose PDF file';
+                return;
+              }
+              const displayName = file.name.length > 20 ? file.name.substring(0, 17) + '...' : file.name;
+              if (labelText) {
+                labelText.textContent = '📄 ' + displayName;
+              }
+              if (label) {
+                label.title = file.name;
+              }
+              const reader = new FileReader();
+              reader.onload = function(e) {
+                if (hiddenInput) {
+                  hiddenInput.value = e.target.result;
+                }
+              };
+              reader.readAsDataURL(file);
+            } else {
+              if (labelText) labelText.textContent = 'Choose file';
+              if (label) label.title = 'Choose PDF file';
+            }
+          }
+
+          async function incluirComprovantes(link, tipo) {
+            const container = link.closest('td') || link.parentElement;
             const url = new URL(link.href);
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '/';
 
-            const parameters = {
-              q: url.searchParams.get('q'),
-              comprovante: container.querySelector('input[name="comprovante"]').value,
-              comprovantePlataforma: container.querySelector('input[name="comprovantePlataforma"]').value
+            const readPendingFile = (targetName) => {
+              return new Promise((resolve) => {
+                const fileInput = container.querySelector('input[type="file"][data-target="' + targetName + '"]');
+                const hiddenInput = container.querySelector('input[name="' + targetName + '"]');
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                  const file = fileInput.files[0];
+                  if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => resolve(hiddenInput ? hiddenInput.value : '');
+                    reader.readAsDataURL(file);
+                    return;
+                  }
+                }
+                resolve(hiddenInput ? hiddenInput.value : '');
+              });
             };
-            for (const [name, value] of Object.entries(parameters)) {
-              const input = document.createElement('input');
-              input.type = 'hidden';
-              input.name = name;
-              input.value = value;
-              form.appendChild(input);
+
+            const qParam = url.searchParams.get('q');
+            if (qParam) {
+              const inputQ = document.createElement('input');
+              inputQ.type = 'hidden';
+              inputQ.name = 'q';
+              inputQ.value = qParam;
+              form.appendChild(inputQ);
+            } else {
+              url.searchParams.forEach((value, key) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = key;
+                input.value = value;
+                form.appendChild(input);
+              });
+            }
+
+            const targetTipo = tipo || url.searchParams.get('contabilidade');
+            if (targetTipo === 'comprovante') {
+              const comprovanteValue = await readPendingFile('comprovante');
+              const inputComp = document.createElement('input');
+              inputComp.type = 'hidden';
+              inputComp.name = 'comprovante';
+              inputComp.value = comprovanteValue;
+              form.appendChild(inputComp);
+            } else if (targetTipo === 'comprovantePlataforma') {
+              const comprovantePlataformaValue = await readPendingFile('comprovantePlataforma');
+              const inputPlat = document.createElement('input');
+              inputPlat.type = 'hidden';
+              inputPlat.name = 'comprovantePlataforma';
+              inputPlat.value = comprovantePlataformaValue;
+              form.appendChild(inputPlat);
+            } else {
+              const comprovanteValue = await readPendingFile('comprovante');
+              const comprovantePlataformaValue = await readPendingFile('comprovantePlataforma');
+              const inputComp = document.createElement('input');
+              inputComp.type = 'hidden';
+              inputComp.name = 'comprovante';
+              inputComp.value = comprovanteValue;
+              form.appendChild(inputComp);
+              const inputPlat = document.createElement('input');
+              inputPlat.type = 'hidden';
+              inputPlat.name = 'comprovantePlataforma';
+              inputPlat.value = comprovantePlataformaValue;
+              form.appendChild(inputPlat);
             }
 
             document.body.appendChild(form);
