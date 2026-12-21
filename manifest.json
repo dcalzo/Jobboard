@@ -1,7 +1,7 @@
 {
-  "name": "Nome Completo do Seu App",
-  "short_name": "Nome Curto",
-  "description": "Descrição breve do que o seu site faz.",
+  "name": "JobBoard",
+  "short_name": "JobBoard",
+  "description": "your service agency.",
   "start_url": "/principal/index.html",
   "display": "standalone",
   "background_color": "#ffffff",

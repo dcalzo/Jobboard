@@ -95,6 +95,10 @@ app.use("/images", express.static(path.join(__dirname, "images")));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
+app.get("/manifest.json", (req, res) => {
+    res.sendFile(path.join(__dirname, "manifest.json"));
+});
+
 const faviconPath = path.join(__dirname, "public", "favicon.ico");
 app.get("/favicon.ico", (req, res) => {
     if (fs.existsSync(faviconPath)) {
