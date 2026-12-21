@@ -6,6 +6,7 @@
 
 const { queryParameter } = require("../../urlEncryption");
 const QRCode = require("qrcode");
+const env = require("../../dev.env.js");
 
 async function gerarQrChavePix(chave) {
     if (typeof chave !== "string" || !chave.trim()) {
@@ -173,7 +174,7 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
     if (pixSelecionado) {
         const contaPix = pagamentos.find((pagamento) => pagamento.tipo === "PIX");
         chavePix = await gerarQrChavePix(contaPix && contaPix.chave);
-        chavePixPlataforma = await gerarQrChavePix(process.env.CHAVE_PIX_PLATAFORMA);
+        chavePixPlataforma = await gerarQrChavePix(env.CHAVE_PIX_PLATAFORMA || process.env.CHAVE_PIX_PLATAFORMA);
     }
 
     if (pagamentos && pagamentos.length > 0) {

@@ -49,7 +49,7 @@ mongodb atlas (serv)
 
 ### Chave PIX da plataforma
 
-Para exibir a chave PIX da plataforma e um QR code para copiá-la, configure a variável de ambiente `CHAVE_PIX_PLATAFORMA` no processo da aplicação. O QR code contém apenas a chave; ele não é um QR code de pagamento.
+Para exibir a chave PIX da plataforma e um QR code para copiá-la, configure `CHAVE_PIX_PLATAFORMA` em `dev.env.js` ou na variável de ambiente do processo. O valor de `dev.env.js` tem prioridade. O QR code contém apenas a chave; ele não é um QR code de pagamento.
 
 ### Pagamento Bitcoin
 
