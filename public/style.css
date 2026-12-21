@@ -80,6 +80,70 @@ body.payment-details-page input[type="submit"]{
     color: #ffffff;
 }
 
+body.payment-details-page .pix-copy-control{
+    position: relative;
+    display: inline-block;
+}
+
+body.payment-details-page .pix-copy-control button{
+    width: auto;
+    padding: 1px 5px;
+    border: 1px solid #064b69;
+    border-radius: 4px;
+    background-color: #064b69;
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+body.payment-details-page .pix-copy-notice{
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    z-index: 10;
+    width: 220px;
+    max-width: calc(100vw - 32px);
+    padding: 10px 12px;
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #246b36;
+    box-shadow: 0 2px 8px rgba(0, 67, 110, 0.2);
+}
+
+body.payment-details-page .pix-copy-notice:empty{
+    display: none;
+}
+
+body.payment-details-page .pix-copy-notice::after{
+    position: absolute;
+    top: 100%;
+    left: 18px;
+    border: 7px solid transparent;
+    border-top-color: #c8e6c9;
+    content: "";
+}
+
+body.payment-details-page .pix-copy-notice[role="alert"]{
+    border-color: #ffcdd2;
+    color: #b00020;
+}
+
+body.payment-details-page .pix-copy-notice[role="alert"]::after{
+    border-top-color: #ffcdd2;
+}
+
+body.payment-details-page .platform-pix-copy .pix-copy-notice{
+    right: 0;
+    left: auto;
+}
+
+body.payment-details-page .platform-pix-copy .pix-copy-notice::after{
+    right: 18px;
+    left: auto;
+}
+
 body.professional-profile-page input:not([type="hidden"]),
 body.professional-profile-page select,
 body.professional-profile-page textarea{

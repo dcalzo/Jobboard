@@ -52,6 +52,7 @@ test("shows the selected professional's Bitcoin address and network without crea
     assert.match(html, /Network: btc/);
     assert.match(html, /Bitcoin address \(copy and paste\):/);
     assert.match(html, /readonly>example-bitcoin-address<\/textarea>/);
+    assert.match(html, /id="professionalBitcoinAddress"[^>]*>example-bitcoin-address<\/textarea><br \/>\s*<button type="button" onclick="copyPaymentText\('professionalBitcoinAddress', 'professionalBitcoinCopyStatus'\)">Copy<\/button>/);
     assert.match(html, /Service amount: R\$ 100/);
     assert.match(html, /Platform fee \(15%\): R\$ 15,00/);
     assert.doesNotMatch(html, /name="buttonPay"/);
@@ -61,6 +62,7 @@ test("reports a missing Bitcoin address", async () => {
     const html = await loadPage([]);
     assert.match(html, /No Bitcoin address is registered for the selected professional/);
     assert.doesNotMatch(html, /Bitcoin address \(copy and paste\):/);
+    assert.doesNotMatch(html, /id="professionalBitcoinAddress"/);
 });
 
 test("warns when the Bitcoin network is missing or testnet", async () => {
@@ -86,6 +88,7 @@ test("shows the platform Bitcoin address and network without creating a payment"
     const html = await loadPage([{ tipo: "Bitcoin", redeBTC: "btc", enderecoBTC: "professional-bitcoin-address" }]);
     assert.match(html, /readonly>professional-bitcoin-address<\/textarea>/);
     assert.match(html, /readonly>platform-bitcoin-address<\/textarea>/);
+    assert.match(html, /id="platformBitcoinAddress"[^>]*>platform-bitcoin-address<\/textarea><br \/>\s*<button type="button" onclick="copyPaymentText\('platformBitcoinAddress', 'platformBitcoinCopyStatus'\)">Copy<\/button>/);
     assert.match(html, /Pay the professional and platform separately/);
     assert.doesNotMatch(html, /name="buttonPay"/);
 
@@ -104,7 +107,9 @@ test("reports a missing platform address and warns about its network", async (t)
     });
     delete process.env.ENDERECO_BITCOIN_PLATAFORMA;
     delete process.env.REDE_BITCOIN_PLATAFORMA;
-    assert.match(await loadPage([]), /The platform Bitcoin address is not configured/);
+    const missing = await loadPage([]);
+    assert.match(missing, /The platform Bitcoin address is not configured/);
+    assert.doesNotMatch(missing, /id="platformBitcoinAddress"/);
     process.env.ENDERECO_BITCOIN_PLATAFORMA = "platform-test-address";
     assert.match(await loadPage([]), /Confirm the platform network before sending Bitcoin/);
     process.env.REDE_BITCOIN_PLATAFORMA = "testnet";

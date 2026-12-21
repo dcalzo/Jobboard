@@ -71,6 +71,7 @@ test("PIX QR code decodes to the selected professional's registered key", async 
     assert.equal(decoded.data, key);
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
     assert.ok(html.includes(key));
+    assert.match(html, /id="professionalPixKey"[^>]*>professional@example\.com<\/textarea><br \/>\s*<span class="pix-copy-control">\s*<button type="button" onclick="copyPaymentText\('professionalPixKey', 'professionalPixCopyStatus'\)">Copy<\/button>\s*<span class="pix-copy-notice" id="professionalPixCopyStatus" role="status" aria-live="polite"><\/span>/);
     assert.doesNotMatch(html, /name="buttonPay"/);
 });
 
@@ -81,6 +82,7 @@ test("missing PIX key shows a message instead of a QR code", async (t) => {
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
     assert.match(html, /No PIX key is registered for the selected professional/);
     assert.doesNotMatch(html, /QR code containing the professional/);
+    assert.doesNotMatch(html, /id="professionalPixKey"/);
 });
 
 test("PIX key QR is available when the service is selected by ID", async (t) => {
@@ -104,6 +106,7 @@ test("platform QR code contains the configured PIX key even when payment generat
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
     assert.match(html, /QR code containing the platform's PIX key/);
     assert.ok(html.includes(key));
+    assert.match(html, /id="platformPixKey"[^>]*>platform@example\.com<\/textarea><br \/>\s*<span class="pix-copy-control platform-pix-copy">\s*<button type="button" onclick="copyPaymentText\('platformPixKey', 'platformPixCopyStatus'\)">Copy<\/button>\s*<span class="pix-copy-notice" id="platformPixCopyStatus" role="status" aria-live="polite"><\/span>/);
 });
 
 test("missing platform key is reported without displaying a QR code", async (t) => {
@@ -112,6 +115,7 @@ test("missing platform key is reported without displaying a QR code", async (t) 
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
     assert.match(html, /The platform PIX key is not configured/);
     assert.doesNotMatch(html, /QR code containing the platform's PIX key/);
+    assert.doesNotMatch(html, /id="platformPixKey"/);
 });
 
 test("platform PIX key falls back to the environment if absent from dev.env", async (t) => {

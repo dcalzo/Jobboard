@@ -19,6 +19,48 @@
         const paymentPageData = JSON.parse(document.getElementById('paymentPageData').textContent);
         const allTasks = paymentPageData.allTasks;
         let currentSelectedProf = paymentPageData.currentSelectedProf;
+        const pixCopyTimers = {};
+
+        async function copyPaymentText(fieldId, statusId) {
+          const field = document.getElementById(fieldId);
+          const status = document.getElementById(statusId);
+          const isPixNotice = status.classList.contains('pix-copy-notice');
+
+          if (isPixNotice) {
+            window.clearTimeout(pixCopyTimers[statusId]);
+            status.textContent = '';
+          }
+
+          try {
+            if (window.isSecureContext && navigator.clipboard) {
+              await navigator.clipboard.writeText(field.value);
+            } else {
+              field.focus();
+              field.select();
+              field.setSelectionRange(0, field.value.length);
+              if (!document.execCommand('copy')) {
+                throw new Error('Copy command failed');
+              }
+            }
+            if (isPixNotice) {
+              status.setAttribute('role', 'status');
+            }
+            status.textContent = 'Copied to clipboard.';
+            if (isPixNotice) {
+              pixCopyTimers[statusId] = window.setTimeout(function() {
+                status.textContent = '';
+              }, 5000);
+            }
+          } catch (error) {
+            field.focus();
+            field.select();
+            field.setSelectionRange(0, field.value.length);
+            if (isPixNotice) {
+              status.setAttribute('role', 'alert');
+            }
+            status.textContent = 'Unable to copy automatically. Copy the selected text manually.';
+          }
+        }
 
         function handleSelectionChange(source) {
           const profSelect = document.getElementById('profissionalSel');
@@ -143,7 +185,11 @@
                               <% } %>
                               <% if (chavePix) { %>
                                 <p><b>PIX key (copy and paste):</b></p>
-                                <textarea rows="2" cols="70" readonly><%= chavePix.valor %></textarea>
+                                <textarea id="professionalPixKey" rows="2" cols="70" readonly><%= chavePix.valor %></textarea><br />
+                                <span class="pix-copy-control">
+                                  <button type="button" onclick="copyPaymentText('professionalPixKey', 'professionalPixCopyStatus')">Copy</button>
+                                  <span class="pix-copy-notice" id="professionalPixCopyStatus" role="status" aria-live="polite"></span>
+                                </span>
                               <% } else { %>
                                 <p>No PIX key is registered for the selected professional.</p>
                               <% } %>
@@ -167,7 +213,11 @@
                                 <p><%= chavePixPlataforma.erro %></p>
                               <% } %>
                               <p><b>Platform PIX key:</b></p>
-                              <textarea rows="2" cols="70" readonly><%= chavePixPlataforma.valor %></textarea>
+                              <textarea id="platformPixKey" rows="2" cols="70" readonly><%= chavePixPlataforma.valor %></textarea><br />
+                              <span class="pix-copy-control platform-pix-copy">
+                                <button type="button" onclick="copyPaymentText('platformPixKey', 'platformPixCopyStatus')">Copy</button>
+                                <span class="pix-copy-notice" id="platformPixCopyStatus" role="status" aria-live="polite"></span>
+                              </span>
                             <% } else { %>
                               <p>The platform PIX key is not configured.</p>
                             <% } %>
@@ -191,7 +241,9 @@
                       <p>Testnet is for testing only; do not send real Bitcoin to this address.</p>
                     <% } %>
                     <p><b>Bitcoin address (copy and paste):</b></p>
-                    <textarea rows="3" cols="70" readonly><%= contaBitcoin.enderecoBTC.trim() %></textarea>
+                    <textarea id="professionalBitcoinAddress" rows="3" cols="70" readonly><%= contaBitcoin.enderecoBTC.trim() %></textarea><br />
+                    <button type="button" onclick="copyPaymentText('professionalBitcoinAddress', 'professionalBitcoinCopyStatus')">Copy</button>
+                    <span id="professionalBitcoinCopyStatus" role="status" aria-live="polite"></span>
                   <% } else { %>
                     <p>No Bitcoin address is registered for the selected professional.</p>
                   <% } %>
@@ -204,7 +256,9 @@
                       <p>Testnet is for testing only; do not send real Bitcoin to this address.</p>
                     <% } %>
                     <p><b>Platform Bitcoin address (copy and paste):</b></p>
-                    <textarea rows="3" cols="70" readonly><%= bitcoinPlataforma.endereco %></textarea>
+                    <textarea id="platformBitcoinAddress" rows="3" cols="70" readonly><%= bitcoinPlataforma.endereco %></textarea><br />
+                    <button type="button" onclick="copyPaymentText('platformBitcoinAddress', 'platformBitcoinCopyStatus')">Copy</button>
+                    <span id="platformBitcoinCopyStatus" role="status" aria-live="polite"></span>
                   <% } else { %>
                     <p>The platform Bitcoin address is not configured.</p>
                   <% } %>
