@@ -96,6 +96,7 @@ async function criarPagamentoPix(taskPagamento, emailPagador) {
 		throw new Error("O valor da taxa da plataforma deve ser maior que zero.");
 	}
 	const valorTotal = Math.round((valor + valorTaxaPlataforma) * 100) / 100;
+	const identificadorTarefa = String(taskPagamento._id || taskPagamento.idtask || taskPagamento.titleService);
 
 	const respostaServico = await mercadoPagoPayment.create({
 		body: {
@@ -103,7 +104,8 @@ async function criarPagamentoPix(taskPagamento, emailPagador) {
 			description: `Pagamento pelo serviço ${taskPagamento.titleService}`,
 			payment_method_id: "pix",
 			payer: { email: emailPagador }
-		}
+		},
+		requestOptions: { idempotencyKey: `jobboard-pix-servico-${identificadorTarefa}` }
 	});
 	const respostaTaxa = await mercadoPagoPlataformaPayment.create({
 		body: {
@@ -111,7 +113,8 @@ async function criarPagamentoPix(taskPagamento, emailPagador) {
 			description: `Taxa da plataforma - ${taskPagamento.titleService}`,
 			payment_method_id: "pix",
 			payer: { email: emailPagador }
-		}
+		},
+		requestOptions: { idempotencyKey: `jobboard-pix-taxa-${identificadorTarefa}` }
 	});
 	const dadosServico = respostaServico.body || respostaServico;
 	const dadosTaxa = respostaTaxa.body || respostaTaxa;

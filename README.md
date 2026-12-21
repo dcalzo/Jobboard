@@ -47,29 +47,32 @@ mongodb-compass (localhost)
 
 mongodb atlas (serv)
 
-### pagamento Bitcoin via Lightning
+### Chave PIX da plataforma
 
-O pagamento Bitcoin usa uma invoice BitPay com a carteira Lightning selecionada.
-Configure estas variáveis no ambiente do processo (ou adicione os valores no objeto de configuração usado por `dev.env.js`):
+Para exibir a chave PIX da plataforma e um QR code para copiá-la, configure a variável de ambiente `CHAVE_PIX_PLATAFORMA` no processo da aplicação. O QR code contém apenas a chave; ele não é um QR code de pagamento.
 
-```text
-BITPAY_PRIVATE_KEY=<chave privada da aplicação BitPay>
-BITPAY_MERCHANT_TOKEN=<token merchant da BitPay>
-BITPAY_ENVIRONMENT=Test
-```
+### Pagamento Bitcoin
 
-Use `BITPAY_ENVIRONMENT=Prod` somente com credenciais de produção. Sem as credenciais, o sistema não cria a invoice e exibe uma mensagem de configuração.
-
-### Transferência bancária via PagBank
-
-O pagamento selecionado como depósito bancário usa a API de transferências do PagBank para enviar o valor para os dados bancários cadastrados pelo profissional. Para habilitar o recurso, configure:
+A tela financeira exibe os endereços do profissional e da plataforma para pagamentos separados, sem criar uma invoice. Configure o endereço público e a rede da plataforma no ambiente do processo:
 
 ```text
-PAGBANK_TRANSFER_ACCESS_TOKEN=<access_token com escopo transfer.create>
-PAGBANK_NOTIFICATION_URL=https://seu-dominio/webhooks/pagbank/transferencias
-PAGBANK_TRANSFER_API_URL=https://secure.api.pagseguro.com/transfers
+ENDERECO_BITCOIN_PLATAFORMA=<endereço público da plataforma>
+REDE_BITCOIN_PLATAFORMA=btc
 ```
 
-O access token de transferência exige aplicação, certificado digital e liberação da API pelo PagBank. A API do PagBank identifica transferências externas por dados bancários como uma transferência PIX; ela não executa uma TED tradicional. O ambiente sandbox deve usar a URL de transferência correspondente ao ambiente disponibilizado para sua conta.
+Use `testnet` para testes; confirme a rede antes de enviar fundos. Os valores da tela estão em reais e não são convertidos automaticamente para Bitcoin.
 
-Em ambiente diferente de `production`, se a transferência falhar e o valor do serviço for válido, a tela exibe uma prévia dos dados e valores para desenvolvimento. Essa prévia é identificada como não enviada e não realiza pagamento algum.
+### Pagamento por TED
+
+A tela financeira apresenta os dados bancários para transferências manuais separadas ao profissional e à plataforma; não envia a TED. Configure a conta da plataforma no ambiente do processo:
+
+```text
+TITULAR_CONTA_PLATAFORMA=<titular>
+DOCUMENTO_CONTA_PLATAFORMA=<CPF ou CNPJ>
+BANCO_CONTA_PLATAFORMA=<banco>
+AGENCIA_CONTA_PLATAFORMA=<agência>
+NUMERO_CONTA_PLATAFORMA=<conta>
+TIPO_CONTA_PLATAFORMA=<tipo da conta>
+```
+
+Todos os campos são necessários para exibir a conta da plataforma.

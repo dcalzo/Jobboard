@@ -5,6 +5,21 @@
  */
 
 const { queryParameter } = require("../../urlEncryption");
+const QRCode = require("qrcode");
+
+async function gerarQrChavePix(chave) {
+    if (typeof chave !== "string" || !chave.trim()) {
+        return null;
+    }
+
+    const valor = chave.trim();
+    try {
+        return { valor, qrCode: await QRCode.toDataURL(valor, { width: 256, margin: 4 }) };
+    } catch (error) {
+        console.error("Erro ao gerar QR code da chave PIX:", error);
+        return { valor, erro: "Unable to generate the PIX key QR code." };
+    }
+}
 
 /**
  * Handler para menu "createTask"
@@ -78,11 +93,9 @@ async function handleCreateTask(req, models) {
 
 /**
  * Handler para menu "fincadCont" (Pagamentos)
- * Trata PIX, Bitcoin e TED (Transferência PagBank)
+ * Trata pagamentos PIX e exibe os dados para transferências Bitcoin e TED.
  */
-async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix, 
-    criarPagamentoBitcoinLightning, criarPreviaPagamentoBitcoin, criarTransferenciaPagBank, 
-    criarPreviaTransferenciaPagBank, lerDadosBancarios }) {
+async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix }) {
     
     if (Array.isArray(req.query.profissionalSel)) {
         req.query.profissionalSel = req.query.profissionalSel.find(Boolean) || "";
@@ -93,123 +106,6 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
 
     const { task, profissional, contasPagamentos } = models;
     let comprovante = "";
-
-    if (req.query.buttonPay == "Pay" || req.query.buttonPay == "Pagar") {
-        if (req.query.tipoPagamento == "PIX") {
-            let tarefaPagamento;
-            try {
-                tarefaPagamento = await task.findOne({
-                    email: req.query.email,
-                    titleService: req.query.taskservice,
-                    developer: req.query.profissionalSel,
-                    column: "postRev"
-                }).exec();
-
-                if (!tarefaPagamento) {
-                    throw new Error("Serviço não encontrado para pagamento.");
-                }
-
-                comprovante = JSON.stringify(await criarPagamentoPix(tarefaPagamento, req.query.email));
-            } catch (error) {
-                const detalhesErro = error && typeof error === "object" ? error : {};
-                if (process.env.NODE_ENV !== "production" && tarefaPagamento) {
-                    comprovante = JSON.stringify(criarPreviaPagamentoPix(tarefaPagamento));
-                    console.info("Exibindo pré-visualização dos QR codes PIX; nenhum pagamento foi criado.", detalhesErro.message || detalhesErro.error || error);
-                } else {
-                    comprovante = JSON.stringify({
-                        erro: detalhesErro.message || detalhesErro.error || String(error),
-                        codigo: detalhesErro.error,
-                        status: detalhesErro.status,
-                        detalhes: Array.isArray(detalhesErro.cause) ? detalhesErro.cause : []
-                    });
-                    console.error("Erro ao criar pagamento PIX:", comprovante);
-                }
-            }
-        } else if (req.query.tipoPagamento == "Bitcoin") {
-            let tarefaPagamento;
-            try {
-                tarefaPagamento = await task.findOne({
-                    email: req.query.email,
-                    titleService: req.query.taskservice,
-                    developer: req.query.profissionalSel,
-                    column: "postRev"
-                }).exec();
-
-                if (!tarefaPagamento) {
-                    throw new Error("Serviço não encontrado para pagamento.");
-                }
-
-                comprovante = JSON.stringify(await criarPagamentoBitcoinLightning(tarefaPagamento));
-            } catch (error) {
-                const detalhesErro = error && typeof error === "object" ? error : {};
-                const valorTexto = tarefaPagamento ? String(tarefaPagamento.valor).trim() : "";
-                const valor = Number(valorTexto.includes(",")
-                    ? valorTexto.replace(/\./g, "").replace(",", ".")
-                    : valorTexto);
-                
-                if (process.env.NODE_ENV !== "production" && tarefaPagamento && Number.isFinite(valor) && valor > 0 && Math.round(valor * 0.15 * 100) / 100 > 0) {
-                    comprovante = JSON.stringify(criarPreviaPagamentoBitcoin(tarefaPagamento));
-                    console.info("Exibindo pré-visualização da tela Bitcoin; nenhuma invoice foi criada.", detalhesErro.message);
-                } else {
-                    comprovante = JSON.stringify({ erro: detalhesErro.message || String(error) });
-                    console.error("Erro ao criar pagamento Bitcoin Lightning:", detalhesErro.message || error);
-                }
-            }
-        } else if (req.query.tipoPagamento == "bancodeposito") {
-            let tarefaPagamento;
-            let contaProfissional;
-            try {
-                tarefaPagamento = await task.findOne({
-                    email: req.query.email,
-                    titleService: req.query.taskservice,
-                    developer: req.query.profissionalSel,
-                    column: "postRev"
-                }).exec();
-                
-                if (!tarefaPagamento) {
-                    throw new Error("Serviço não encontrado para pagamento.");
-                }
-                
-                const dadosBancarios = lerDadosBancarios(tarefaPagamento.codigo);
-                contaProfissional = await contasPagamentos.findOne({
-                    email: tarefaPagamento.developer,
-                    tipo: "bancodeposito"
-                }).exec();
-                
-                if (!contaProfissional) {
-                    throw new Error("Os dados do titular da conta bancária não foram cadastrados.");
-                }
-
-                comprovante = JSON.stringify(await criarTransferenciaPagBank(tarefaPagamento, {
-                    nome: contaProfissional.nome,
-                    documento: contaProfissional.documento,
-                    banco: dadosBancarios.banco,
-                    agencia: dadosBancarios.agencia,
-                    numeroConta: dadosBancarios.numeroConta,
-                    tipoConta: dadosBancarios.tipoConta,
-                    ispb: contaProfissional.ispb
-                }));
-            } catch (error) {
-                const detalhesErro = error && typeof error === "object" ? error : {};
-                const valorTexto = tarefaPagamento ? String(tarefaPagamento.valor).trim() : "";
-                const valor = Number(valorTexto.includes(",")
-                    ? valorTexto.replace(/\./g, "").replace(",", ".")
-                    : valorTexto);
-                
-                if (process.env.NODE_ENV !== "production" && tarefaPagamento && Number.isFinite(valor) && valor > 0 && Math.round(valor * 0.15 * 100) / 100 > 0) {
-                    comprovante = JSON.stringify(criarPreviaTransferenciaPagBank(
-                        tarefaPagamento,
-                        contaProfissional || {},
-                        detalhesErro.message || String(error)
-                    ));
-                    console.info("Exibindo prévia da transferência PagBank; nenhuma transferência foi enviada.", detalhesErro.message || error);
-                } else {
-                    comprovante = JSON.stringify({ erro: detalhesErro.message || String(error) });
-                    console.error("Erro ao criar transferência PagBank:", detalhesErro.message || error);
-                }
-            }
-        }
-    }
 
     const tasks = await task.find({ email: req.query.email }).sort({ "_id": 1 }).exec();
     const desenvolvedoresPagamento = tasks.filter((t) => t.developer && t.column === "postRev").map((t) => t.developer);
@@ -227,6 +123,32 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
         (req.query.id && String(t._id) === String(req.query.id))
     ));
 
+    const tarefaPagamentoPix = tasks.find((t) =>
+        t.column === "postRev" &&
+        t.titleService === req.query.taskservice &&
+        t.developer === req.query.profissionalSel &&
+        t.tipoPagamento === "PIX"
+    );
+    if (tarefaPagamentoPix) {
+        try {
+            comprovante = JSON.stringify(await criarPagamentoPix(tarefaPagamentoPix, req.query.email));
+        } catch (error) {
+            const detalhesErro = error && typeof error === "object" ? error : {};
+            if (process.env.NODE_ENV !== "production") {
+                comprovante = JSON.stringify(criarPreviaPagamentoPix(tarefaPagamentoPix));
+                console.info("Exibindo pré-visualização dos QR codes PIX; nenhum pagamento foi criado.", detalhesErro.message || detalhesErro.error || error);
+            } else {
+                comprovante = JSON.stringify({
+                    erro: detalhesErro.message || detalhesErro.error || String(error),
+                    codigo: detalhesErro.error,
+                    status: detalhesErro.status,
+                    detalhes: Array.isArray(detalhesErro.cause) ? detalhesErro.cause : []
+                });
+                console.error("Erro ao criar pagamento PIX:", comprovante);
+            }
+        }
+    }
+
     const emailProfissional = profSel 
         ? profSel.email 
         : (taskObj ? taskObj.developer : "");
@@ -236,9 +158,23 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
         ? taskObj.titleService 
         : (req.query.taskservice && tasks.find((t) => t.column === "postRev" && t.titleService === req.query.taskservice && (!emailProfissional || t.developer === emailProfissional))?.titleService || "");
 
+    const tarefaSelecionada = tasks.find((t) =>
+        t.column === "postRev" && t.titleService === taskservice &&
+        t.developer === profissionalSel
+    );
+    const pixSelecionado = tarefaSelecionada && tarefaSelecionada.tipoPagamento === "PIX";
+    const tipoPagamentoConta = (tarefaSelecionada && tarefaSelecionada.tipoPagamento) || (taskObj && taskObj.tipoPagamento) || req.query.tipoPagamento;
     const pagamentos = emailProfissional 
-        ? await contasPagamentos.find({ email: emailProfissional, tipo: req.query.tipoPagamento || { $exists: true } }).sort({ "_id": 1 }).exec()
+        ? await contasPagamentos.find({ email: emailProfissional, tipo: tipoPagamentoConta || { $exists: true } }).sort({ "_id": 1 }).exec()
         : [];
+
+    let chavePix = null;
+    let chavePixPlataforma = null;
+    if (pixSelecionado) {
+        const contaPix = pagamentos.find((pagamento) => pagamento.tipo === "PIX");
+        chavePix = await gerarQrChavePix(contaPix && contaPix.chave);
+        chavePixPlataforma = await gerarQrChavePix(process.env.CHAVE_PIX_PLATAFORMA);
+    }
 
     if (pagamentos && pagamentos.length > 0) {
         const principal = pagamentos[0].toObject ? pagamentos[0].toObject() : pagamentos[0];
@@ -266,6 +202,20 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
             senha: req.query.senha,
             tipoPagamento: req.query.tipoPagamento,
             comprovante: comprovante,
+            chavePix: chavePix,
+            chavePixPlataforma: chavePixPlataforma,
+            bitcoinPlataforma: {
+                endereco: (process.env.ENDERECO_BITCOIN_PLATAFORMA || "").trim(),
+                rede: (process.env.REDE_BITCOIN_PLATAFORMA || "").trim()
+            },
+            tedPlataforma: {
+                titular: (process.env.TITULAR_CONTA_PLATAFORMA || "").trim(),
+                documento: (process.env.DOCUMENTO_CONTA_PLATAFORMA || "").trim(),
+                banco: (process.env.BANCO_CONTA_PLATAFORMA || "").trim(),
+                agencia: (process.env.AGENCIA_CONTA_PLATAFORMA || "").trim(),
+                conta: (process.env.NUMERO_CONTA_PLATAFORMA || "").trim(),
+                tipoConta: (process.env.TIPO_CONTA_PLATAFORMA || "").trim()
+            },
             encryptedParams: urlEncryption.encryptQuery({
                 typeuser: req.query.typeuser,
                 email: req.query.email,

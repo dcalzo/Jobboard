@@ -122,115 +122,129 @@
               <%}%>
             </select> 
             <br /><br /> 
-            <% if (retornoPagamento && retornoPagamento.preview && tipoPagamento === "bancodeposito") { %>
-              <div style="width: 100%; height: 400px; overflow-y: scroll;">  
-              <section>
-                <h2>PagBank transfer preview (not sent)</h2>
-                <p><b>This is only a simulation to preview the screen. No payment has been made.</b></p>
-                <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
-                <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
-                <p><b>Total due: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
-                <p>Status: <%= dadosPagamento.status %></p>
-                <p>Bank: <%= dadosPagamento.banco%></p>
-                <p>Branch: <%= dadosPagamento.agencia%></p>
-                <p>Account: <%= dadosPagamento.conta %></p>
-                <p>Account type: <%= dadosPagamento.tipoConta%></p>
-                <p>Account holder: <%= dadosPagamento.titular%></p>
-              </section>
-              </div>
-            <%} else if(tipoPagamento == "PIX"){%>                 
+            <%if(tipoPagamento == "PIX"){%>
                   <section>
                     <% if (retornoPagamento && retornoPagamento.qrCodeBase64) { %>                     
                       <div style="width: 100%; height: 400px; overflow-y: scroll;">                        
+                        <% if (retornoPagamento.preview) { %>
+                          <p><b>Development preview only. The payment codes below cannot be used to pay.</b></p>
+                        <% } %>
                         <table>
                         <tr>
                           <td style="width: 40%;">    
                               <label>Professional payment</label>
-                              <img class="qr-code" src="data:<%= retornoPagamento.qrCodeMimeType || 'image/png' %>;base64,<%= retornoPagamento.qrCodeBase64 %>" alt="Instant Payment QR code" />
-                              <p><b>Copy and paste:</b></p>
-                              <textarea rows="4" cols="70" readonly><%= retornoPagamento.qrCode %></textarea>
-                              <p>Transaction ID: <%= retornoPagamento.id %></p>
+                              <% if (chavePix && chavePix.qrCode) { %>
+                                <img class="qr-code" src="<%= chavePix.qrCode %>" alt="QR code containing the professional's PIX key" />
+                                <p>Scan with your phone's camera to copy the PIX key. This is not a payment QR code.</p>
+                              <% } else if (chavePix && chavePix.erro) { %>
+                                <p><%= chavePix.erro %></p>
+                              <% } %>
+                              <p><b>PIX payment code (copy and paste):</b></p>
+                              <textarea rows="2" cols="70" readonly><%= chavePix.valor %></textarea>
                           </td>
                           <td style="width: 20%;">
                             <label>Instant Payment generated</label><br />
                             <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
                             <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
                             <p><b>Total: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p> 
-                            <p>Scan the second QR code to pay the fee directly to the platform.</p>
+                            <p>Use the platform PIX key or the payment code to pay the fee.</p>
                           </td>
-                          <td style="width: 40%;">
+                          <td style="width: 40%;">  
                             <label>Platform fee</label>
-                            <img class="qr-code" src="data:<%= retornoPagamento.qrCodeMimeType || 'image/png' %>;base64,<%= retornoPagamento.qrCodeTaxaPlataformaBase64 %>" alt="Platform fee QR code" />
-                            <p><b>Copy and paste fee code:</b></p>
-                            <textarea rows="4" cols="70" readonly><%= retornoPagamento.qrCodeTaxaPlataforma %></textarea>
-                            <p>Fee transaction ID: <%= retornoPagamento.idTaxaPlataforma %></p>
+                            <% if (chavePixPlataforma) { %>
+                              <% if (chavePixPlataforma.qrCode) { %>
+                                <img class="qr-code" src="<%= chavePixPlataforma.qrCode %>" alt="QR code containing the platform's PIX key" />
+                                <p>Scan with your phone's camera to copy the platform PIX key. This is not a payment QR code.</p>
+                              <% } else { %>
+                                <p><%= chavePixPlataforma.erro %></p>
+                              <% } %>
+                              <p><b>Platform PIX key:</b></p>
+                              <textarea rows="2" cols="70" readonly><%= chavePixPlataforma.valor %></textarea>
+                            <% } else { %>
+                              <p>The platform PIX key is not configured.</p>
+                            <% } %>
+                            <p><b>Platform fee payment code (copy and paste):</b></p>
                           </td>
                         </tr>
                       </table>
                     </div>
-                  <%}%>     
+                  <%} else if (retornoPagamento && retornoPagamento.erro) { %>
+                    <p>Unable to generate the PIX payment details: <%= retornoPagamento.erro %></p>
+                  <%}%>
                 </section>                              
             <%}else if(tipoPagamento == "Bitcoin"){%>
-                <%if (retornoPagamento && retornoPagamento.paymentUrl) { %>
-                  <section>
-                    <h2>Bitcoin payment via Lightning Network</h2>
-                    <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
-                    <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
-                    <p><b>Total due: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
-                    <% if (retornoPagamento.preview) { %>
-                      <p>Lightning payment link (unavailable in preview)</p>
-                    <% } else { %>
-                      <p><a href="<%= retornoPagamento.paymentUrl %>" target="_blank" rel="noopener">Open Lightning payment</a></p>
+                <section>
+                  <h2>Bitcoin payment details</h2>
+                  <% const contaBitcoin = dadosPagamento.find(conta => conta.tipo === "Bitcoin"); %>
+                  <% if (contaBitcoin && typeof contaBitcoin.enderecoBTC === "string" && contaBitcoin.enderecoBTC.trim()) { %>
+                    <% if (contaBitcoin.nome) { %>
+                      <p>Account holder: <%= contaBitcoin.nome %></p>
                     <% } %>
-                    <% if (retornoPagamento.lightningInvoice) { %>
-                      <p><b>Lightning invoice:</b></p>
-                      <textarea rows="4" cols="70" readonly><%= retornoPagamento.lightningInvoice %></textarea>
+                    <p>Network: <%= contaBitcoin.redeBTC || "Not specified" %></p>
+                    <% if (!contaBitcoin.redeBTC || !["btc", "testnet"].includes(contaBitcoin.redeBTC.toLowerCase())) { %>
+                      <p>Confirm the network with the professional before sending Bitcoin.</p>
+                    <% } else if (contaBitcoin.redeBTC.toLowerCase() === "testnet") { %>
+                      <p>Testnet is for testing only; do not send real Bitcoin to this address.</p>
                     <% } %>
-                    <p>Invoice ID: <%= retornoPagamento.invoiceId %></p>
-                  </section>
-                <%}%>
+                    <p><b>Bitcoin address (copy and paste):</b></p>
+                    <textarea rows="3" cols="70" readonly><%= contaBitcoin.enderecoBTC.trim() %></textarea>
+                  <% } else { %>
+                    <p>No Bitcoin address is registered for the selected professional.</p>
+                  <% } %>
+                  <h3>Platform fee</h3>
+                  <% if (bitcoinPlataforma.endereco) { %>
+                    <p>Network: <%= bitcoinPlataforma.rede || "Not specified" %></p>
+                    <% if (!bitcoinPlataforma.rede || !["btc", "testnet"].includes(bitcoinPlataforma.rede.toLowerCase())) { %>
+                      <p>Confirm the platform network before sending Bitcoin.</p>
+                    <% } else if (bitcoinPlataforma.rede.toLowerCase() === "testnet") { %>
+                      <p>Testnet is for testing only; do not send real Bitcoin to this address.</p>
+                    <% } %>
+                    <p><b>Platform Bitcoin address (copy and paste):</b></p>
+                    <textarea rows="3" cols="70" readonly><%= bitcoinPlataforma.endereco %></textarea>
+                  <% } else { %>
+                    <p>The platform Bitcoin address is not configured.</p>
+                  <% } %>
+                  <p>Pay the professional and platform separately. Amounts below are in BRL; the Bitcoin exchange rate is not calculated here.</p>
+                </section>
             <%}%>
               <%task.map(function(dado){%>
                 <%if(dado.titleService == taskservice && dado.column === "postRev" && (!profissionalSel || dado.developer === profissionalSel)){%> 
                   <label>
-                    Payment method: <%if(dado.tipoPagamento=="bancodeposito"){%>
-                      Bank deposit<br />
-                      <%
-                        let dadosBancarios = null;
-                        try {
-                          const codigoBancario = JSON.parse(dado.codigo);
-                          if (codigoBancario && typeof codigoBancario === "object" && !Array.isArray(codigoBancario)) {
-                            dadosBancarios = codigoBancario;
-                          }
-                        } catch (error) {
-                          const codigoLegado = typeof dado.codigo === "string"
-                            ? dado.codigo.match(/^\{Banco:'([\s\S]*)',agencia:'([\s\S]*)',conta:'([\s\S]*)',tipo:'([\s\S]*)'\}$/)
-                            : null;
-                          if (codigoLegado) {
-                            dadosBancarios = {
-                              Banco: codigoLegado[1],
-                              agencia: codigoLegado[2],
-                              conta: codigoLegado[3],
-                              tipo: codigoLegado[4]
-                            };
-                          }
-                        }
-                      %>
-                      <% if (dadosBancarios) {%>
-                        <span>Bank: <%= dadosBancarios.Banco || dadosBancarios.banco || "" %></span><br />
-                        <span>Branch: <%= dadosBancarios.agencia || "" %></span><br />
-                        <span>Account: <%= dadosBancarios.conta || "" %></span><br />
-                        <span>Account type: <%= dadosBancarios.tipo || "" %></span><br /><br />
+                    Payment method: 
+                    <%if(dado.tipoPagamento=="bancodeposito"){%>
+                      TED (manual bank transfer)<br />
+                      <p>No TED payment is made on this page. Use the bank details below to make the transfer.</p>
+                      <% if (dadosPagamento && dadosPagamento[0]) { %>
+                        <h3>Payment account details</h3>
+                        <span>Account holder: <%= dadosPagamento[0].nome || "" %></span><br />
+                        <span>Document: <%= dadosPagamento[0].documento || "" %></span><br />
+                        <span>Bank: <%= dadosPagamento[0].banco || "" %></span><br />
+                        <span>Branch: <%= dadosPagamento[0].agencia || "" %></span><br />
+                        <span>Account: <%= dadosPagamento[0].numeroConta || dadosPagamento[0].conta || "" %></span><br />
+                        <span>Account type: <%= dadosPagamento[0].tipoConta || "" %></span><br /><br />
                       <% } else { %>
-                        <span>Unable to read the registered bank details.</span><br />
-                        <code><%= dado.codigo %></code><br /><br />
+                        <span>TED payment account details are not registered.</span><br /><br />
                       <% } %>
+                      <h3>Platform fee bank account</h3>
+                      <% if (Object.values(tedPlataforma).every(Boolean)) { %>
+                        <span>Account holder: <%= tedPlataforma.titular %></span><br />
+                        <span>Document: <%= tedPlataforma.documento %></span><br />
+                        <span>Bank: <%= tedPlataforma.banco %></span><br />
+                        <span>Branch: <%= tedPlataforma.agencia %></span><br />
+                        <span>Account: <%= tedPlataforma.conta %></span><br />
+                        <span>Account type: <%= tedPlataforma.tipoConta %></span><br /><br />
+                      <% } else { %>
+                        <span>The platform bank account is not configured or is incomplete.</span><br /><br />
+                      <% } %>
+                      <p>Pay the professional and platform fee separately.</p>
                       <label>Service amount: R$ <%=dado.valor%></label><br />
                       <label>Platform fee (15%): R$ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
                       <label><b>Total due: R$ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />
                     <%}else{%>
                       <%=dado.tipoPagamento%><br /> 
-                      <label><%=dado.codigo%></label><br /><br /> 
+                      <% if (dado.tipoPagamento !== "PIX" && dado.tipoPagamento !== "Bitcoin") { %>
+                        <label><%=dado.codigo%></label><br /><br />
+                      <% } %>
                       <label>Service amount: R$ <%=dado.valor%></label><br />
                       <label>Platform fee (15%): R$ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
                       <label><b>Total due: R$ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />
@@ -240,7 +254,9 @@
                   <input type="hidden" name="taskservice" value="<%=dado.titleService%>" />
                   <input type="hidden" name="profissionalSel" value="<%=dado.developer%>" />
                   <input type="hidden" id="tipoPagamento" name="tipoPagamento" value="<%=dado.tipoPagamento%>" />     
-                  <input type="submit" id="buttonPay" name="buttonPay" value="Pay" />
+                  <% if (dado.tipoPagamento !== "bancodeposito" && dado.tipoPagamento !== "PIX" && dado.tipoPagamento !== "Bitcoin") { %>
+                    <input type="submit" id="buttonPay" name="buttonPay" value="Pay" />
+                  <% } %>
                 <%}%>
               <%})%>
           <br />     

@@ -33,13 +33,16 @@
     "path": "^0.12.7",
     "pg": "^8.13.1",
     "progress": "^2.0.3",
+    "qrcode": "^1.5.4",
     "stripe": "^17.5.0",
     "url": "^0.11.3"
   },
   "devDependencies": {
     "concurrently": "^10.0.6",
     "connect-livereload": "^0.6.1",
+    "jsqr": "^1.4.0",
     "livereload": "^0.10.3",
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.1.11",
+    "pngjs": "^5.0.0"
   }
 }

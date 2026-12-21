@@ -11,7 +11,6 @@ const chatmensagem = require("./views/chat/mensagens.js");
 const profissional = require("./views/professional/cadastro/profissional");
 const contasPagamentos = require("./contasPagamento.js");
 const { criarTransferenciaPagBank, criarPreviaTransferenciaPagBank, lerDadosBancarios } = require("./views/tiposPagamentos/ted.js");
-const { criarPagamentoBitcoinLightning, criarPreviaPagamentoBitcoin } = require("./views/tiposPagamentos/bitCoin.js");
 const { criarPagamentoPix, criarPreviaPagamentoPix } = require("./views/tiposPagamentos/pix.js");
 const env = require("./dev.env.js");
 const avaliar = require("./views/avaliar/avaliar.js");
@@ -198,7 +197,6 @@ app.get("/", async (req,res)=>{
             };
             const dependencies = {
                 urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix,
-                criarPagamentoBitcoinLightning, criarPreviaPagamentoBitcoin,
                 criarTransferenciaPagBank, criarPreviaTransferenciaPagBank,
                 lerDadosBancarios, salvarLancamentoContabilidade
             };
