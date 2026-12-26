@@ -79,7 +79,9 @@
                                                     '<%=taskList[x].description%>', 
                                                     '$<%=taskList[x].valor%>',
                                                     '<%=taskList[x].developer%>',
-                                                    '<%=taskList[x].email%>'
+                                                    '<%=taskList[x].email%>',
+                                                    '<%=taskList[x].gitLocal%>',
+                                                    '<%=taskList[x].urlDoc%>'
                                                     )">
                                                         <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                         <b>Company:</b><br />
@@ -115,7 +117,9 @@
                                                                 '<%=taskList[x].description%>', 
                                                                 '$<%=taskList[x].valor%>',
                                                                 '<%=taskList[x].developer%>',
-                                                                '<%=taskList[x].email%>'
+                                                                '<%=taskList[x].email%>',
+                                                                 '<%=taskList[x].gitLocal%>',
+                                                                 '<%=taskList[x].urlDoc%>'
                                                                 )">
                                                                 <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                                 <b>Company:</b><br />
@@ -151,7 +155,9 @@
                                                             '<%=taskList[x].description%>', 
                                                             '$<%=taskList[x].valor%>',
                                                             '<%=taskList[x].developer%>',
-                                                            '<%=taskList[x].email%>'
+                                                            '<%=taskList[x].email%>',
+                                                            '<%=taskList[x].gitLocal%>',
+                                                            '<%=taskList[x].urlDoc%>'
                                                             )">
                                                             <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                             <b>Company:</b><br />
@@ -188,7 +194,9 @@
                                                             '<%=taskList[x].description%>', 
                                                             '$<%=taskList[x].valor%>',
                                                             '<%=taskList[x].developer%>',
-                                                            '<%=taskList[x].email%>'
+                                                            '<%=taskList[x].email%>',
+                                                            '<%=taskList[x].gitLocal%>',
+                                                            '<%=taskList[x].urlDoc%>'
                                                             )">
                                                              <b><u><%=taskList[x].titleService%></u></b><br /><br />
                                                              <b>Company:</b><br />
@@ -277,12 +285,44 @@
                                     draggedTask = null;
                                 }
 
-                function jobTask(titulo, description, valor, developer, email) {
+                function setExternalLink(id, url, label) {
+                  const link = document.getElementById(id);
+                  const linkUrl = (url || "").trim();
+                  link.removeAttribute("href");
+                  link.removeAttribute("title");
+                  if (linkUrl) {
+                    try {
+                      let address = linkUrl;
+                      if (address.startsWith("//")) {
+                        address = "https:" + address;
+                      } else if (/^[\/\\?#]/.test(address)) {
+                        throw new TypeError("Relative URL");
+                      } else if (!/^[a-z][a-z\d+.-]*:(?!\d+(?:[/?#]|$))/i.test(address)) {
+                        address = "https://" + address;
+                      }
+                      const parsedUrl = new URL(address);
+                      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+                        throw new TypeError("Unsupported URL protocol");
+                      }
+                      link.href = parsedUrl.href;
+                    } catch (error) {
+                      if (!(error instanceof TypeError)) throw error;
+                      link.title = "Invalid " + label + " URL";
+                      console.warn("Invalid " + label + " URL:", linkUrl);
+                    }
+                  }
+                }
+
+                function jobTask(titulo, description, valor, developer, email, git, url_project) {
                   document.getElementById("titulo").innerHTML = titulo;                   
                   document.getElementById("valor").innerHTML = valor;
                   document.getElementById("description").innerHTML = description;                   
                   document.getElementById("developer").innerHTML = developer;
                   document.getElementById("email").innerHTML = email;
+                  document.getElementById("git").textContent = git;
+                  document.getElementById("url_project").textContent = url_project;
+                  setExternalLink("git_link", git, "Git");
+                  setExternalLink("url_project_link", url_project, "project");
                 }
                 </script>
               <div class="container" style="width: 200px;">
@@ -297,6 +337,14 @@
                         <label>Description:</label><p id="description"></p>
                         <label>Developer:</label><p id="developer"></p>
                         <label>Company:</label><p id="email"></p>
+                         <label>GIT URL:</label>
+                         <a id="git_link" target="_blank" rel="noopener noreferrer">
+                            <p id="git"></p>
+                        </a>
+                         <label>URL Project:</label>
+                         <a id="url_project_link" target="_blank" rel="noopener noreferrer">
+                            <p id="url_project"></p>
+                         </a>
                         <label>payment</label><p id="valor"></p>
                       </div>
                     </div>                
