@@ -49,30 +49,34 @@ mongodb atlas (serv)
 
 ### Chave PIX da plataforma
 
-Para exibir a chave PIX da plataforma e um QR code para copiá-la, configure `CHAVE_PIX_PLATAFORMA` em `dev.env.js` ou na variável de ambiente do processo. O valor de `dev.env.js` tem prioridade. O QR code contém apenas a chave; ele não é um QR code de pagamento.
+Cadastre na coleção MongoDB `contaPlataforma` um documento com `tipo: "PIX"` e a chave no campo `chave`. O QR code contém apenas a chave; ele não é um QR code de pagamento.
 
 ### Pagamento Bitcoin
 
-A tela financeira exibe os endereços do profissional e da plataforma para pagamentos separados, sem criar uma invoice. Configure o endereço público e a rede da plataforma no ambiente do processo:
+A tela financeira exibe os endereços do profissional e da plataforma para pagamentos separados, sem criar uma invoice. Na coleção `contaPlataforma`, cadastre um documento com os campos:
 
 ```text
-ENDERECO_BITCOIN_PLATAFORMA=<endereço público da plataforma>
-REDE_BITCOIN_PLATAFORMA=btc
+tipo: "Bitcoin"
+enderecoBTC: <endereço público da plataforma>
+redeBTC: "btc"
 ```
 
 Use `testnet` para testes; confirme a rede antes de enviar fundos. Os valores da tela estão em reais e não são convertidos automaticamente para Bitcoin.
 
 ### Pagamento por TED
 
-A tela financeira apresenta os dados bancários para transferências manuais separadas ao profissional e à plataforma; não envia a TED. Configure a conta da plataforma no ambiente do processo:
+A tela financeira apresenta os dados bancários para transferências manuais separadas ao profissional e à plataforma; não envia a TED. Na coleção `contaPlataforma`, cadastre um documento com os campos:
 
 ```text
-TITULAR_CONTA_PLATAFORMA=<titular>
-DOCUMENTO_CONTA_PLATAFORMA=<CPF ou CNPJ>
-BANCO_CONTA_PLATAFORMA=<banco>
-AGENCIA_CONTA_PLATAFORMA=<agência>
-NUMERO_CONTA_PLATAFORMA=<conta>
-TIPO_CONTA_PLATAFORMA=<tipo da conta>
+tipo: "bancodeposito"
+nome: <titular>
+documento: <CPF ou CNPJ>
+banco: <banco>
+agencia: <agência numérica>
+numeroConta: <conta>
+tipoConta: <tipo da conta>
 ```
 
-Todos os campos são necessários para exibir a conta da plataforma.
+Todos os campos são necessários para exibir a conta da plataforma. A agência é numérica no modelo e não preserva zeros à esquerda.
+
+A coleção é exclusiva da plataforma e separada de `contasPagamento`. Cadastre um documento por modalidade; se houver mais de um, será usado o primeiro por `_id`. Os dados antigos em variáveis de ambiente ou em outra coleção não são migrados automaticamente.

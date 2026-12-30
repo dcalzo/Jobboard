@@ -23,7 +23,7 @@ const sortable = (items) => ({
     async exec() { return items; }
 });
 
-async function loadPage(accounts, tasks = [service], selection = query) {
+async function loadPage(accounts, tasks = [service], selection = query, platformAccounts = []) {
     const models = {
         task: { find: () => sortable(tasks) },
         profissional: { find: () => sortable([{ email: service.developer, nome: "Professional" }]) },
@@ -33,7 +33,8 @@ async function loadPage(accounts, tasks = [service], selection = query) {
                 assert.equal(filter.tipo, "Bitcoin");
                 return sortable(accounts);
             }
-        }
+        },
+        contaPlataforma: { find: () => sortable(platformAccounts) }
     };
     const dependencies = {
         urlEncryption: { encryptQuery: () => "encrypted" },
@@ -74,44 +75,26 @@ test("warns when the Bitcoin network is missing or testnet", async () => {
     assert.match(testnet, /do not send real Bitcoin to this address/);
 });
 
-test("shows the platform Bitcoin address and network without creating a payment", async (t) => {
-    const previousAddress = process.env.ENDERECO_BITCOIN_PLATAFORMA;
-    const previousNetwork = process.env.REDE_BITCOIN_PLATAFORMA;
-    t.after(() => {
-        if (previousAddress === undefined) delete process.env.ENDERECO_BITCOIN_PLATAFORMA;
-        else process.env.ENDERECO_BITCOIN_PLATAFORMA = previousAddress;
-        if (previousNetwork === undefined) delete process.env.REDE_BITCOIN_PLATAFORMA;
-        else process.env.REDE_BITCOIN_PLATAFORMA = previousNetwork;
-    });
-    process.env.ENDERECO_BITCOIN_PLATAFORMA = "platform-bitcoin-address";
-    process.env.REDE_BITCOIN_PLATAFORMA = "btc";
-    const html = await loadPage([{ tipo: "Bitcoin", redeBTC: "btc", enderecoBTC: "professional-bitcoin-address" }]);
+test("shows the platform Bitcoin address and network without creating a payment", async () => {
+    const platformAccounts = [
+        { tipo: "PIX", enderecoBTC: "wrong-address" },
+        { tipo: "Bitcoin", enderecoBTC: " platform-bitcoin-address ", redeBTC: " btc " }
+    ];
+    const html = await loadPage([{ tipo: "Bitcoin", redeBTC: "btc", enderecoBTC: "professional-bitcoin-address" }], [service], query, platformAccounts);
     assert.match(html, /readonly>professional-bitcoin-address<\/textarea>/);
     assert.match(html, /readonly>platform-bitcoin-address<\/textarea>/);
     assert.match(html, /id="platformBitcoinAddress"[^>]*>platform-bitcoin-address<\/textarea><br \/>\s*<button type="button" onclick="copyPaymentText\('platformBitcoinAddress', 'platformBitcoinCopyStatus'\)">Copy<\/button>/);
     assert.match(html, /Pay the professional and platform separately/);
     assert.doesNotMatch(html, /name="buttonPay"/);
 
-    const oldRequest = await loadPage([], [service], { ...query, buttonPay: "Pay", tipoPagamento: "Bitcoin" });
+    const oldRequest = await loadPage([], [service], { ...query, buttonPay: "Pay", tipoPagamento: "Bitcoin" }, platformAccounts);
     assert.match(oldRequest, /readonly>platform-bitcoin-address<\/textarea>/);
 });
 
-test("reports a missing platform address and warns about its network", async (t) => {
-    const previousAddress = process.env.ENDERECO_BITCOIN_PLATAFORMA;
-    const previousNetwork = process.env.REDE_BITCOIN_PLATAFORMA;
-    t.after(() => {
-        if (previousAddress === undefined) delete process.env.ENDERECO_BITCOIN_PLATAFORMA;
-        else process.env.ENDERECO_BITCOIN_PLATAFORMA = previousAddress;
-        if (previousNetwork === undefined) delete process.env.REDE_BITCOIN_PLATAFORMA;
-        else process.env.REDE_BITCOIN_PLATAFORMA = previousNetwork;
-    });
-    delete process.env.ENDERECO_BITCOIN_PLATAFORMA;
-    delete process.env.REDE_BITCOIN_PLATAFORMA;
+test("reports a missing platform address and warns about its network", async () => {
     const missing = await loadPage([]);
     assert.match(missing, /The platform Bitcoin address is not configured/);
     assert.doesNotMatch(missing, /id="platformBitcoinAddress"/);
-    process.env.ENDERECO_BITCOIN_PLATAFORMA = "platform-test-address";
-    assert.match(await loadPage([]), /Confirm the platform network before sending Bitcoin/);
-    process.env.REDE_BITCOIN_PLATAFORMA = "testnet";
-    assert.match(await loadPage([]), /do not send real Bitcoin to this address/);
+    assert.match(await loadPage([], [service], query, [{ tipo: "Bitcoin", enderecoBTC: "platform-test-address" }]), /Confirm the platform network before sending Bitcoin/);
+    assert.match(await loadPage([], [service], query, [{ tipo: "Bitcoin", enderecoBTC: "platform-test-address", redeBTC: "testnet" }]), /do not send real Bitcoin to this address/);
 });

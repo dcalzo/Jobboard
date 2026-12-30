@@ -10,6 +10,7 @@ const bug = require("./bug.js");
 const chatmensagem = require("./views/chat/mensagens.js");
 const profissional = require("./views/professional/cadastro/profissional");
 const contasPagamentos = require("./contasPagamento.js");
+const contaPlataforma = require("./contaPlataforma.js");
 const { criarTransferenciaPagBank, criarPreviaTransferenciaPagBank, lerDadosBancarios } = require("./views/tiposPagamentos/ted.js");
 const { criarPagamentoPix, criarPreviaPagamentoPix } = require("./views/tiposPagamentos/pix.js");
 const env = require("./dev.env.js");
@@ -192,7 +193,7 @@ app.get("/", async (req,res)=>{
         if(req.query.typeuser == "contractor"){
             // Preparar modelos e dependências para o controller
             const models = {
-                task, contratante, profissional, contasPagamentos,
+                task, contratante, profissional, contasPagamentos, contaPlataforma,
                 chatmensagem, avaliar, bug, contabilidade
             };
             const dependencies = {

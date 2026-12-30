@@ -3,7 +3,6 @@ const assert = require("node:assert/strict");
 const ejs = require("ejs");
 const jsQR = require("jsqr");
 const { PNG } = require("pngjs");
-const env = require("./dev.env");
 const { handlePayments } = require("./views/company/controller");
 
 const service = {
@@ -26,23 +25,7 @@ const sortable = (items) => ({
     async exec() { return items; }
 });
 
-function configurePlatformKey(t, configKey, environmentKey) {
-    const hadConfigKey = Object.prototype.hasOwnProperty.call(env, "CHAVE_PIX_PLATAFORMA");
-    const previousConfigKey = env.CHAVE_PIX_PLATAFORMA;
-    const previousEnvironmentKey = process.env.CHAVE_PIX_PLATAFORMA;
-    t.after(() => {
-        if (hadConfigKey) env.CHAVE_PIX_PLATAFORMA = previousConfigKey;
-        else delete env.CHAVE_PIX_PLATAFORMA;
-        if (previousEnvironmentKey === undefined) delete process.env.CHAVE_PIX_PLATAFORMA;
-        else process.env.CHAVE_PIX_PLATAFORMA = previousEnvironmentKey;
-    });
-    if (configKey === undefined) delete env.CHAVE_PIX_PLATAFORMA;
-    else env.CHAVE_PIX_PLATAFORMA = configKey;
-    if (environmentKey === undefined) delete process.env.CHAVE_PIX_PLATAFORMA;
-    else process.env.CHAVE_PIX_PLATAFORMA = environmentKey;
-}
-
-async function loadPaymentPage(accounts, selection = query, pixResult = { erro: "Payment provider unavailable" }) {
+async function loadPaymentPage(accounts, selection = query, pixResult = { erro: "Payment provider unavailable" }, platformAccounts = []) {
     const models = {
         task: { find: () => sortable([service]) },
         profissional: { find: () => sortable([{ email: service.developer, nome: "Professional" }]) },
@@ -51,6 +34,12 @@ async function loadPaymentPage(accounts, selection = query, pixResult = { erro: 
                 assert.equal(filter.email, service.developer);
                 assert.equal(filter.tipo, "PIX");
                 return sortable(accounts);
+            }
+        },
+        contaPlataforma: {
+            find: (filter) => {
+                assert.deepEqual(filter, { tipo: { $in: ["PIX", "Bitcoin", "bancodeposito"] } });
+                return sortable(platformAccounts);
             }
         }
     };
@@ -61,8 +50,7 @@ async function loadPaymentPage(accounts, selection = query, pixResult = { erro: 
     return handlePayments({ query: { ...selection } }, models, dependencies);
 }
 
-test("PIX QR code decodes to the selected professional's registered key", async (t) => {
-    configurePlatformKey(t, undefined, undefined);
+test("PIX QR code decodes to the selected professional's registered key", async () => {
     const key = "professional@example.com";
     const result = await loadPaymentPage([{ tipo: "PIX", chave: key }]);
     const image = PNG.sync.read(Buffer.from(result.data.chavePix.qrCode.split(",")[1], "base64"));
@@ -75,8 +63,7 @@ test("PIX QR code decodes to the selected professional's registered key", async 
     assert.doesNotMatch(html, /name="buttonPay"/);
 });
 
-test("missing PIX key shows a message instead of a QR code", async (t) => {
-    configurePlatformKey(t, undefined, undefined);
+test("missing PIX key shows a message instead of a QR code", async () => {
     const result = await loadPaymentPage([]);
     assert.equal(result.data.chavePix, null);
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
@@ -85,8 +72,7 @@ test("missing PIX key shows a message instead of a QR code", async (t) => {
     assert.doesNotMatch(html, /id="professionalPixKey"/);
 });
 
-test("PIX key QR is available when the service is selected by ID", async (t) => {
-    configurePlatformKey(t, undefined, undefined);
+test("PIX key QR is available when the service is selected by ID", async () => {
     const result = await loadPaymentPage(
         [{ tipo: "PIX", chave: "professional@example.com" }],
         { email: service.email, id: service._id, typeuser: "test" }
@@ -95,10 +81,12 @@ test("PIX key QR is available when the service is selected by ID", async (t) => 
     assert.equal(result.data.profissionalSel, service.developer);
 });
 
-test("platform QR code contains the configured PIX key even when payment generation fails", async (t) => {
+test("platform QR code contains its registered PIX key even when payment generation fails", async () => {
     const key = "platform@example.com";
-    configurePlatformKey(t, key, "other@example.com");
-    const result = await loadPaymentPage([{ tipo: "PIX", chave: "professional@example.com" }]);
+    const result = await loadPaymentPage([{ tipo: "PIX", chave: "professional@example.com" }], query, undefined, [
+        { tipo: "Bitcoin", chave: "wrong-key" },
+        { tipo: "PIX", chave: ` ${key} ` }
+    ]);
     const image = PNG.sync.read(Buffer.from(result.data.chavePixPlataforma.qrCode.split(",")[1], "base64"));
     const decoded = jsQR(new Uint8ClampedArray(image.data), image.width, image.height);
     assert.ok(decoded);
@@ -109,8 +97,7 @@ test("platform QR code contains the configured PIX key even when payment generat
     assert.match(html, /id="platformPixKey"[^>]*>platform@example\.com<\/textarea><br \/>\s*<span class="pix-copy-control platform-pix-copy">\s*<button type="button" onclick="copyPaymentText\('platformPixKey', 'platformPixCopyStatus'\)">Copy<\/button>\s*<span class="pix-copy-notice" id="platformPixCopyStatus" role="status" aria-live="polite"><\/span>/);
 });
 
-test("missing platform key is reported without displaying a QR code", async (t) => {
-    configurePlatformKey(t, undefined, undefined);
+test("missing platform key is reported without displaying a QR code", async () => {
     const result = await loadPaymentPage([]);
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
     assert.match(html, /The platform PIX key is not configured/);
@@ -118,17 +105,25 @@ test("missing platform key is reported without displaying a QR code", async (t) 
     assert.doesNotMatch(html, /id="platformPixKey"/);
 });
 
-test("platform PIX key falls back to the environment if absent from dev.env", async (t) => {
-    configurePlatformKey(t, undefined, "environment@example.com");
-    const result = await loadPaymentPage([]);
-    const image = PNG.sync.read(Buffer.from(result.data.chavePixPlataforma.qrCode.split(",")[1], "base64"));
-    const decoded = jsQR(new Uint8ClampedArray(image.data), image.width, image.height);
-    assert.ok(decoded);
-    assert.equal(decoded.data, "environment@example.com");
+test("platform account query errors are propagated", async () => {
+    const error = new Error("Database unavailable");
+    const models = {
+        task: { find: () => sortable([]) },
+        profissional: { find: () => sortable([]) },
+        contasPagamentos: {},
+        contaPlataforma: { find: () => ({ sort: () => ({ exec: async () => { throw error; } }) }) }
+    };
+    await assert.rejects(handlePayments({ query: { email: service.email } }, models, {}), error);
 });
 
-test("payment details render without a registered professional PIX key", async (t) => {
-    configurePlatformKey(t, undefined, undefined);
+test("platform accounts use a separate MongoDB collection", () => {
+    const contaPlataforma = require("./contaPlataforma");
+    const contasPagamento = require("./contasPagamento");
+    assert.equal(contaPlataforma.collection.name, "contaPlataforma");
+    assert.notEqual(contaPlataforma.collection.name, contasPagamento.collection.name);
+});
+
+test("payment details render without a registered professional PIX key", async () => {
     const result = await loadPaymentPage([], query, {
         qrCodeBase64: "image",
         qrCode: "payment code",

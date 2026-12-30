@@ -6,7 +6,6 @@
 
 const { queryParameter } = require("../../urlEncryption");
 const QRCode = require("qrcode");
-const env = require("../../dev.env.js");
 
 async function gerarQrChavePix(chave) {
     if (typeof chave !== "string" || !chave.trim()) {
@@ -105,7 +104,7 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
         req.query.taskservice = req.query.taskservice.find(Boolean) || "";
     }
 
-    const { task, profissional, contasPagamentos } = models;
+    const { task, profissional, contasPagamentos, contaPlataforma } = models;
     let comprovante = "";
 
     const tasks = await task.find({ email: req.query.email }).sort({ "_id": 1 }).exec();
@@ -168,13 +167,19 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
     const pagamentos = emailProfissional 
         ? await contasPagamentos.find({ email: emailProfissional, tipo: tipoPagamentoConta || { $exists: true } }).sort({ "_id": 1 }).exec()
         : [];
+    const contasPlataforma = await contaPlataforma.find({
+        tipo: { $in: ["PIX", "Bitcoin", "bancodeposito"] }
+    }).sort({ "_id": 1 }).exec();
+    const pixPlataforma = contasPlataforma.find((conta) => conta.tipo === "PIX");
+    const bitcoinPlataforma = contasPlataforma.find((conta) => conta.tipo === "Bitcoin");
+    const tedPlataforma = contasPlataforma.find((conta) => conta.tipo === "bancodeposito");
 
     let chavePix = null;
     let chavePixPlataforma = null;
     if (pixSelecionado) {
         const contaPix = pagamentos.find((pagamento) => pagamento.tipo === "PIX");
         chavePix = await gerarQrChavePix(contaPix && contaPix.chave);
-        chavePixPlataforma = await gerarQrChavePix(env.CHAVE_PIX_PLATAFORMA || process.env.CHAVE_PIX_PLATAFORMA);
+        chavePixPlataforma = await gerarQrChavePix(pixPlataforma && pixPlataforma.chave);
     }
 
     if (pagamentos && pagamentos.length > 0) {
@@ -206,16 +211,16 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
             chavePix: chavePix,
             chavePixPlataforma: chavePixPlataforma,
             bitcoinPlataforma: {
-                endereco: (process.env.ENDERECO_BITCOIN_PLATAFORMA || "").trim(),
-                rede: (process.env.REDE_BITCOIN_PLATAFORMA || "").trim()
+                endereco: (bitcoinPlataforma?.enderecoBTC || "").trim(),
+                rede: (bitcoinPlataforma?.redeBTC || "").trim()
             },
             tedPlataforma: {
-                titular: (process.env.TITULAR_CONTA_PLATAFORMA || "").trim(),
-                documento: (process.env.DOCUMENTO_CONTA_PLATAFORMA || "").trim(),
-                banco: (process.env.BANCO_CONTA_PLATAFORMA || "").trim(),
-                agencia: (process.env.AGENCIA_CONTA_PLATAFORMA || "").trim(),
-                conta: (process.env.NUMERO_CONTA_PLATAFORMA || "").trim(),
-                tipoConta: (process.env.TIPO_CONTA_PLATAFORMA || "").trim()
+                titular: (tedPlataforma?.nome || "").trim(),
+                documento: (tedPlataforma?.documento || "").trim(),
+                banco: (tedPlataforma?.banco || "").trim(),
+                agencia: tedPlataforma?.agencia != null ? String(tedPlataforma.agencia).trim() : "",
+                conta: (tedPlataforma?.numeroConta || "").trim(),
+                tipoConta: (tedPlataforma?.tipoConta || "").trim()
             },
             encryptedParams: urlEncryption.encryptQuery({
                 typeuser: req.query.typeuser,
