@@ -192,9 +192,9 @@
                             <tr>
                               <td><%=ano%></td>
                               <% totaisPorMes.forEach(function(totalMes) { %>
-                                <td><%=formatarGasto(totalMes)%></td>
+                                <td>$<%=formatarGasto(totalMes)%></td>
                               <% }); %>
-                              <td><%=formatarGasto(totalAnual)%></td>
+                              <td>$<%=formatarGasto(totalAnual)%></td>
                             </tr>
                           <% }); %>
                         </tbody>
