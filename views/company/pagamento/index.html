@@ -197,9 +197,9 @@
                           <td style="width: 20%;">
                             <label>Instant Payment details</label><br />
                             <% if (retornoPagamento && retornoPagamento.valorServico && retornoPagamento.taxaPlataforma && retornoPagamento.valorTotal) { %>
-                              <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
-                              <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
-                              <p><b>Total: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
+                              <p>Service: $ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
+                              <p>Platform fee (15%): $ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
+                              <p><b>Total: $ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
                             <% } %>
                             <p>Use the platform PIX key to pay the fee.</p>
                           </td>
@@ -262,7 +262,10 @@
                   <% } else { %>
                     <p>The platform Bitcoin address is not configured.</p>
                   <% } %>
-                  <p>Pay the professional and platform separately. Amounts below are in BRL; the Bitcoin exchange rate is not calculated here.</p>
+                  <p>Pay the professional and platform separately.</p>
+                  <% if (erroConversaoBitcoin) { %>
+                    <p role="alert"><%= erroConversaoBitcoin %></p>
+                  <% } %>
                 </section>
             <%}%>
               <%task.map(function(dado){%>
@@ -295,17 +298,27 @@
                         <span>The platform bank account is not configured or is incomplete.</span><br /><br />
                       <% } %>
                       <p>Pay the professional and platform fee separately.</p>
-                      <label>Service amount: R$ <%=dado.valor%></label><br />
-                      <label>Platform fee (15%): R$ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
-                      <label><b>Total due: R$ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />
+                      <label>Service amount: $ <%=dado.valor%></label><br />
+                      <label>Platform fee (15%): $ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
+                      <label><b>Total due: $ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />
                     <%}else{%>
                       <%=dado.tipoPagamento%><br /> 
                       <% if (dado.tipoPagamento !== "PIX" && dado.tipoPagamento !== "Bitcoin") { %>
                         <label><%=dado.codigo%></label><br /><br />
                       <% } %>
-                      <label>Service amount: R$ <%=dado.valor%></label><br />
-                      <label>Platform fee (15%): R$ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
-                      <label><b>Total due: R$ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />
+                      <% if (dado.tipoPagamento === "Bitcoin" && conversaoBitcoin) { %>
+                        <label>Service amount: $ <%= conversaoBitcoin.servicoReais %> (≈ <%= conversaoBitcoin.servico %> BTC)</label><br />
+                        <label>Platform fee (15%): $ <%= conversaoBitcoin.taxaReais %> (≈ <%= conversaoBitcoin.taxa %> BTC)</label><br />
+                        <label><b>Total due: $ <%= conversaoBitcoin.totalReais %> (≈ <%= conversaoBitcoin.total %> BTC)</b></label><br />
+                        <p>Estimated using Coinbase spot rate: 1 BTC = $ <%= conversaoBitcoin.cotacao.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>.
+                          Rate checked at <%= conversaoBitcoin.consultadaEm %>. Network fees are not included; confirm the amount before paying.</p>
+                      <% } else if (dado.tipoPagamento === "Bitcoin" && valorBitcoinInvalido) { %>
+                        <label>Service amount: $ <%=dado.valor%></label><br />
+                      <% } else { %>
+                        <label>Service amount: $ <%=dado.valor%></label><br />
+                        <label>Platform fee (15%): $ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
+                        <label><b>Total due: $ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />
+                      <% } %>
                     <%}%>
                   </label><br />                  
                   <input type="hidden" name="valorpagamento" value="<%=dado.valor%>" />

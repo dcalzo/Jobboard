@@ -135,4 +135,7 @@ test("payment details render without a registered professional PIX key", async (
     const html = await ejs.renderFile("views/company/pagamento/index.html", result.data);
     assert.match(html, /No PIX key is registered for the selected professional/);
     assert.doesNotMatch(html, /QR code containing the professional/);
+    assert.match(html, /Service: \$ 100,00/);
+    assert.match(html, /Platform fee \(15%\): \$ 15,00/);
+    assert.match(html, /Total: \$ 115,00/);
 });

@@ -61,7 +61,7 @@ enderecoBTC: <endereço público da plataforma>
 redeBTC: "btc"
 ```
 
-Use `testnet` para testes; confirme a rede antes de enviar fundos. Os valores da tela estão em reais e não são convertidos automaticamente para Bitcoin.
+Use `testnet` para testes; confirme a rede antes de enviar fundos. A tela consulta a cotação BTC/BRL da Coinbase ao carregar um serviço Bitcoin e apresenta estimativas em reais e BTC. Os valores em BTC são arredondados separadamente para satoshis e o total é a soma dos dois pagamentos. A cotação pode variar, não inclui taxas de rede e deve ser confirmada antes do pagamento. Se a consulta falhar, a tela informa que a conversão está indisponível.
 
 ### Pagamento por TED
 

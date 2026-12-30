@@ -74,7 +74,7 @@ test("shows professional and platform TED accounts without sending a transfer", 
     assert.match(html, /Account: 12345-6/);
     assert.match(html, /Account type: Corrente/);
     assert.match(html, /Pay the professional and platform fee separately/);
-    assert.match(html, /Platform fee \(15%\): R\$ 15,00/);
+    assert.match(html, /Platform fee \(15%\): \$ 15,00/);
     assert.doesNotMatch(html, /name="buttonPay"/);
 });
 

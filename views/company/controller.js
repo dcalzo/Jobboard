@@ -95,7 +95,7 @@ async function handleCreateTask(req, models) {
  * Handler para menu "fincadCont" (Pagamentos)
  * Trata pagamentos PIX e exibe os dados para transferências Bitcoin e TED.
  */
-async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix }) {
+async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix, obterCotacaoBitcoin }) {
     
     if (Array.isArray(req.query.profissionalSel)) {
         req.query.profissionalSel = req.query.profissionalSel.find(Boolean) || "";
@@ -182,6 +182,48 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
         chavePixPlataforma = await gerarQrChavePix(pixPlataforma && pixPlataforma.chave);
     }
 
+    let conversaoBitcoin = null;
+    let erroConversaoBitcoin = "";
+    let valorBitcoinInvalido = false;
+    if (tarefaSelecionada && tarefaSelecionada.tipoPagamento === "Bitcoin") {
+        const valorTexto = String(tarefaSelecionada.valor || "").trim();
+        const valor = Number(valorTexto.replace(",", "."));
+        const centavos = Math.round(valor * 100);
+        const taxaCentavos = Math.round(centavos * 0.15);
+        if (!/^\d+(?:[.,]\d{1,2})?$/.test(valorTexto) || !Number.isSafeInteger(centavos) ||
+            centavos <= 0 || !Number.isSafeInteger(centavos + taxaCentavos)) {
+            valorBitcoinInvalido = true;
+            erroConversaoBitcoin = "Unable to convert an invalid service amount to Bitcoin.";
+        } else {
+            try {
+                const cotacao = await obterCotacaoBitcoin();
+                if (!Number.isFinite(cotacao) || cotacao <= 0) {
+                    throw new Error("Cotação BTC/BRL inválida");
+                }
+                const servicoSatoshis = Math.round((centavos / 100) / cotacao * 100000000);
+                const taxaSatoshis = Math.round((taxaCentavos / 100) / cotacao * 100000000);
+                if (!Number.isSafeInteger(servicoSatoshis) || !Number.isSafeInteger(taxaSatoshis) ||
+                    !Number.isSafeInteger(servicoSatoshis + taxaSatoshis) ||
+                    servicoSatoshis <= 0 || (taxaCentavos > 0 && taxaSatoshis <= 0)) {
+                    throw new Error("Valor convertido fora do intervalo suportado");
+                }
+                conversaoBitcoin = {
+                    cotacao,
+                    consultadaEm: new Date().toISOString(),
+                    servicoReais: (centavos / 100).toFixed(2).replace(".", ","),
+                    taxaReais: (taxaCentavos / 100).toFixed(2).replace(".", ","),
+                    totalReais: ((centavos + taxaCentavos) / 100).toFixed(2).replace(".", ","),
+                    servico: (servicoSatoshis / 100000000).toFixed(8),
+                    taxa: (taxaSatoshis / 100000000).toFixed(8),
+                    total: ((servicoSatoshis + taxaSatoshis) / 100000000).toFixed(8)
+                };
+            } catch (error) {
+                console.error("Erro ao obter ou calcular a cotação Bitcoin:", error.message);
+                erroConversaoBitcoin = "Bitcoin conversion is unavailable. Please try again later.";
+            }
+        }
+    }
+
     if (pagamentos && pagamentos.length > 0) {
         const principal = pagamentos[0].toObject ? pagamentos[0].toObject() : pagamentos[0];
         Object.assign(pagamentos, principal, {
@@ -210,6 +252,9 @@ async function handlePayments(req, models, { urlEncryption, criarPagamentoPix, c
             comprovante: comprovante,
             chavePix: chavePix,
             chavePixPlataforma: chavePixPlataforma,
+            conversaoBitcoin: conversaoBitcoin,
+            erroConversaoBitcoin: erroConversaoBitcoin,
+            valorBitcoinInvalido: valorBitcoinInvalido,
             bitcoinPlataforma: {
                 endereco: (bitcoinPlataforma?.enderecoBTC || "").trim(),
                 rede: (bitcoinPlataforma?.redeBTC || "").trim()

@@ -13,6 +13,7 @@ const contasPagamentos = require("./contasPagamento.js");
 const contaPlataforma = require("./contaPlataforma.js");
 const { criarTransferenciaPagBank, criarPreviaTransferenciaPagBank, lerDadosBancarios } = require("./views/tiposPagamentos/ted.js");
 const { criarPagamentoPix, criarPreviaPagamentoPix } = require("./views/tiposPagamentos/pix.js");
+const { obterCotacaoBitcoin } = require("./views/tiposPagamentos/cotacaoBitcoin.js");
 const env = require("./dev.env.js");
 const avaliar = require("./views/avaliar/avaliar.js");
 const companyController = require("./views/company/controller.js");
@@ -197,7 +198,7 @@ app.get("/", async (req,res)=>{
                 chatmensagem, avaliar, bug, contabilidade
             };
             const dependencies = {
-                urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix,
+                urlEncryption, criarPagamentoPix, criarPreviaPagamentoPix, obterCotacaoBitcoin,
                 criarTransferenciaPagBank, criarPreviaTransferenciaPagBank,
                 lerDadosBancarios, salvarLancamentoContabilidade
             };
