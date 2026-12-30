@@ -58,7 +58,7 @@
                             <%=task[x].column === "post" ? "Open" : task[x].column === "postDev" ? "In Progress" : task[x].column === "postRev" ? "Under Review" : task[x].column === "postEnd" ? "Completed" : ""%><br />
                           </td>
                           <td style="width: 10%;">
-                            <%=task[x].valor%><br />
+                            $<%=task[x].valor%><br />
                           </td>    
                           <td style="width: 10%;">
                             <%
@@ -83,7 +83,7 @@
                               onclick="jobTask(
                                   '<%=task[x].titleService%>', 
                                   '<%=task[x].description%>', 
-                                  'R$<%=task[x].valor%>',
+                                  '$<%=task[x].valor%>',
                                   '<%=task[x].developer%>',
                                   '<%=task[x].email%>'
                                   )">
@@ -144,7 +144,7 @@
                   anosComGastos.push(anoAtual);
                 }
                 var formatarGasto = function(valorEmCentavos) {
-                  return "R$ " + (valorEmCentavos / 100).toLocaleString("pt-BR", {
+                  return "$ " + (valorEmCentavos / 100).toLocaleString("pt-BR", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
                   });
@@ -192,9 +192,9 @@
                             <tr>
                               <td><%=ano%></td>
                               <% totaisPorMes.forEach(function(totalMes) { %>
-                                <td>$<%=formatarGasto(totalMes)%></td>
+                                <td><%=formatarGasto(totalMes)%></td>
                               <% }); %>
-                              <td>$<%=formatarGasto(totalAnual)%></td>
+                              <td><%=formatarGasto(totalAnual)%></td>
                             </tr>
                           <% }); %>
                         </tbody>
