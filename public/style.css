@@ -358,6 +358,22 @@ body.company-profile-page input[type="submit"]{
     border-radius: 8px;
 }
 
+.delete-task-button{
+    width: 230px;
+    margin-bottom: 8px;
+    padding: 9px 12px;
+    border: 1px solid #a61b1b;
+    border-radius: 6px;
+    background-color: #a61b1b;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.delete-task-button:disabled{
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 .company-task-layout{
     display: flex;
     align-items: flex-start;

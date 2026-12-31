@@ -30,7 +30,28 @@ async function handleCreateTask(req, models) {
     let msg = "";
     let msgRole = "status";
 
-    if (req.query.taskServ == "Save Service" ||
+    if (req.query.taskServ == "Delete Service") {
+        try {
+            const deletedTask = req.query.selectedTaskId
+                ? await task.findOneAndDelete({
+                    _id: req.query.selectedTaskId,
+                    email: req.query.email,
+                    column: "post"
+                }).exec()
+                : null;
+
+            if (deletedTask) {
+                msg = "service deleted successfully";
+            } else {
+                msg = "Only your open services can be deleted.";
+                msgRole = "alert";
+            }
+        } catch (error) {
+            console.error("Erro ao excluir serviço:", error);
+            msg = "Unable to delete service.";
+            msgRole = "alert";
+        }
+    } else if (req.query.taskServ == "Save Service" ||
         req.query.taskServ == "Update Service" ||
         req.query.taskServ == "Salvar Serviço") {
         const requiredServiceFields = [
