@@ -50,7 +50,7 @@ async function handleCreateTask(req, models) {
                 await task.collection.insertMany([
                     {
                         email: req.query.email,
-                        company: req.query.LoginContractor,
+                        company: req.query.email,
                         idtask: req.query.count,
                         dataCriacao: new Date(),
                         developer: "",
@@ -82,6 +82,7 @@ async function handleCreateTask(req, models) {
         template: "company/task/index",
         data: {
             typeuser: req.query.typeuser,
+            contractors: contractors,
             count: tasks,
             Login: login[0],
             email: req.query.email,
