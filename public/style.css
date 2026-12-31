@@ -533,6 +533,14 @@ body.company-profile-page input[type="submit"]{
     opacity: 0.45;
 }
 
+.about-page .menu-transparent{
+    box-shadow: none;
+}
+
+.about-page .menu-transparent::before{
+    content: none;
+}
+
 .professional-menu .about-table::before{
     opacity: 0.2;
 }

@@ -3,6 +3,7 @@ var Schema = mongoose.Schema;
 
 var contaPlataforma = new Schema({
     nome: String,
+    cidade: String,
     email: String,
     tipo: String,
     documento: String,

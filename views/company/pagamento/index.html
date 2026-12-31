@@ -170,16 +170,21 @@
                       <p>Unable to generate the PIX payment details: <%= retornoPagamento.erro %></p>
                     <% } %>
                       <div style="width: 100%; height: 400px; overflow-y: scroll;">                        
-                        <% if (retornoPagamento && retornoPagamento.preview) { %>
-                          <p><b>Development preview only. The payment codes below cannot be used to pay.</b></p>
-                        <% } %>
+                        <p>These are two separate PIX payments. Confirm the recipient and amount in your bank app before paying. Payment is not confirmed automatically on this page.</p>
+                        <p>Both QR codes use the selected professional's profile name and city.</p>
                         <table>
                         <tr>
                           <td style="width: 40%;">    
                               <label>Professional payment</label>
                               <% if (chavePix && chavePix.qrCode) { %>
-                                <img class="qr-code" src="<%= chavePix.qrCode %>" alt="QR code containing the professional's PIX key" />
-                                <p>Scan with your phone's camera to copy the PIX key. This is not a payment QR code.</p>
+                                <img class="qr-code" style="width: 256px; max-width: 100%;" src="<%= chavePix.qrCode %>" alt="PIX payment QR code for the professional" />
+                                <p>Scan with your bank's PIX reader or copy the payment code.</p>
+                                <p><b>PIX payment code:</b></p>
+                                <textarea id="professionalPixCode" rows="3" cols="70" readonly><%= chavePix.codigoPagamento %></textarea><br />
+                                <span class="pix-copy-control">
+                                  <button type="button" onclick="copyPaymentText('professionalPixCode', 'professionalPixCodeCopyStatus')">Copy payment code</button>
+                                  <span class="pix-copy-notice" id="professionalPixCodeCopyStatus" role="status" aria-live="polite"></span>
+                                </span>
                               <% } else if (chavePix && chavePix.erro) { %>
                                 <p><%= chavePix.erro %></p>
                               <% } %>
@@ -197,19 +202,25 @@
                           <td style="width: 20%;">
                             <label>Instant Payment details</label><br />
                             <% if (retornoPagamento && retornoPagamento.valorServico && retornoPagamento.taxaPlataforma && retornoPagamento.valorTotal) { %>
-                              <p>Service: $ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
-                              <p>Platform fee (15%): $ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
-                              <p><b>Total: $ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
+                              <p>Service: R$ <%= retornoPagamento.valorServico.replace('.', ',') %></p>
+                              <p>Platform fee (15%): R$ <%= retornoPagamento.taxaPlataforma.replace('.', ',') %></p>
+                              <p><b>Total: R$ <%= retornoPagamento.valorTotal.replace('.', ',') %></b></p>
                             <% } %>
-                            <p>Use the platform PIX key to pay the fee.</p>
+                            <p>Pay the platform fee separately.</p>
                           </td>
                           <td style="width: 40%;">  
                             <label>Platform fee</label>
                             <% if (chavePixPlataforma) { %>
                               <% if (chavePixPlataforma.qrCode) { %>
-                                <img class="qr-code" src="<%= chavePixPlataforma.qrCode %>" alt="QR code containing the platform's PIX key" />
-                                <p>Scan with your phone's camera to copy the platform PIX key. This is not a payment QR code.</p>
-                              <% } else { %>
+                                <img class="qr-code" style="width: 256px; max-width: 100%;" src="<%= chavePixPlataforma.qrCode %>" alt="PIX payment QR code for the platform fee" />
+                                <p>Scan with your bank's PIX reader or copy the payment code.</p>
+                                <p><b>PIX payment code:</b></p>
+                                <textarea id="platformPixCode" rows="3" cols="70" readonly><%= chavePixPlataforma.codigoPagamento %></textarea><br />
+                                <span class="pix-copy-control platform-pix-copy">
+                                  <button type="button" onclick="copyPaymentText('platformPixCode', 'platformPixCodeCopyStatus')">Copy payment code</button>
+                                  <span class="pix-copy-notice" id="platformPixCodeCopyStatus" role="status" aria-live="polite"></span>
+                                </span>
+                              <% } else if (chavePixPlataforma.erro) { %>
                                 <p><%= chavePixPlataforma.erro %></p>
                               <% } %>
                               <p><b>Platform PIX key:</b></p>
@@ -314,7 +325,7 @@
                           Rate checked at <%= conversaoBitcoin.consultadaEm %>. Network fees are not included; confirm the amount before paying.</p>
                       <% } else if (dado.tipoPagamento === "Bitcoin" && valorBitcoinInvalido) { %>
                         <label>Service amount: $ <%=dado.valor%></label><br />
-                      <% } else { %>
+                      <% } else if (dado.tipoPagamento !== "PIX") { %>
                         <label>Service amount: $ <%=dado.valor%></label><br />
                         <label>Platform fee (15%): $ <%= (Number(String(dado.valor).replace(',', '.')) * 0.15).toFixed(2).replace('.', ',') %></label><br />
                         <label><b>Total due: $ <%= (Number(String(dado.valor).replace(',', '.')) * 1.15).toFixed(2).replace('.', ',') %></b></label><br /><br />

@@ -475,17 +475,22 @@ async function handleConcluidos(req, models, { salvarLancamentoContabilidade }) 
                 }
             }
 
-            if(req.query.comprovante !== undefined && req.query.comprovantePlataforma !== undefined){
-                updateFields.column = "postEnd";
-            }
-            
-
-            await task.updateOne(filtro, {
+            const servicoAtualizado = await task.findOneAndUpdate(filtro, {
                 $set: updateFields
-            }).exec();
-            console.log("task atualizada com column postEnd");
+            }, { new: true }).exec();
+            if (!servicoAtualizado) {
+                return { error: "Serviço não encontrado para salvar os comprovantes.", statusCode: 404 };
+            }
+
+            await task.updateOne({
+                _id: servicoAtualizado._id,
+                column: "postRev",
+                comprovante: { $type: "string", $regex: /\S/ },
+                comprovantePlataforma: { $type: "string", $regex: /\S/ }
+            }, { $set: { column: "postEnd" } }).exec();
         } catch (e) {
-            console.log("Erro: " + e.message);
+            console.error("Erro ao salvar comprovantes ou concluir serviço:", e.message);
+            return { error: "Não foi possível salvar os comprovantes ou concluir o serviço.", statusCode: 500 };
         }
     }
 

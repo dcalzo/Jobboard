@@ -47,9 +47,17 @@ mongodb-compass (localhost)
 
 mongodb atlas (serv)
 
-### Chave PIX da plataforma
+### Pagamento PIX
 
-Cadastre na coleção MongoDB `contaPlataforma` um documento com `tipo: "PIX"` e a chave no campo `chave`. O QR code contém apenas a chave; ele não é um QR code de pagamento.
+A tela gera dois QR Codes PIX estáticos e códigos copia e cola: um para o valor do serviço e outro para a taxa de 15%. Os pagamentos vão diretamente às chaves cadastradas, sem criar cobranças no Mercado Pago. Os dois códigos usam o nome e a cidade do perfil do profissional selecionado, e cada um usa a sua própria chave PIX. Na coleção MongoDB `contaPlataforma`, cadastre um documento com:
+
+```text
+tipo: "PIX"
+tipochave: <cpf, cnpj, email, telefone ou aleatoria>
+chave: <chave PIX>
+```
+
+Para telefone, inclua o código internacional `+55`. Se faltar nome ou cidade no perfil do profissional, ou uma chave válida, a tela informa o problema e não gera o QR Code correspondente. Os dados do perfil devem corresponder ao titular de ambas as chaves. O pagador deve conferir destinatário e valor no aplicativo do banco antes de confirmar. Os códigos são reutilizáveis; a tela não confirma o pagamento automaticamente.
 
 ### Pagamento Bitcoin
 
