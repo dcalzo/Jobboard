@@ -358,6 +358,79 @@ body.company-profile-page input[type="submit"]{
     border-radius: 8px;
 }
 
+.company-task-layout{
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.company-task-sidebar{
+    flex: 0 0 230px;
+    padding: 16px;
+    border: 1px solid #b7d8c3;
+    border-radius: 8px;
+}
+
+.company-task-sidebar h4{
+    margin: 0 0 12px;
+}
+
+.new-service-button,
+.service-list-item{
+    width: 100%;
+    margin-left: -10;
+    padding: 9px 12px;
+    border: 1px solid #064b69;
+    border-radius: 6px;
+    background-color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.new-service-button{
+    margin-bottom: 12px;
+    margin-left:0;
+    background-color: #064b69;
+    color: #ffffff;
+    text-align: center;
+}
+
+.company-task-list{
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.service-list-item.is-selected{
+    background-color: #d8eddb;
+    font-weight: bold;
+}
+
+.company-task-empty{
+    margin: 0;
+}
+
+.company-task-form{
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 800px){
+    .company-task-layout{
+        flex-direction: column;
+    }
+
+    .company-task-sidebar{
+        box-sizing: border-box;
+        width: 100%;
+        flex-basis: auto;
+    }
+}
+
 .login-page h1,
 .login-page label,
 .login-page input,

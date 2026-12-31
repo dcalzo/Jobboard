@@ -17,6 +17,36 @@
               <%- include('../../menu/menu.html') %>
             <%}%>
           </td>
+          <td style="width: 2%;">
+            <div class="company-task-layout">
+                  <aside class="company-task-sidebar" aria-label="Services">
+                    <h4>Services</h4>
+                    <button type="button" id="newService" class="new-service-button">New Service</button>
+                    <% if (count.length) { %>
+                      <ul class="company-task-list">
+                        <% count.forEach(function(service) { %>
+                          <li>
+                            <button
+                              type="button"
+                              class="service-list-item<%= selectedTask && selectedTask._id.toString() === service._id.toString() ? ' is-selected' : '' %>"
+                              data-task-id="<%= service._id %>"
+                              data-title-service="<%= service.titleService || '' %>"
+                              data-description="<%= service.description || '' %>"
+                              data-tipo-pagamento="<%= service.tipoPagamento || '' %>"
+                              data-valor="<%= service.valor || '' %>"
+                              data-git-local="<%= service.gitLocal || '' %>"
+                              data-url-doc="<%= service.urlDoc || '' %>"
+                              aria-pressed="<%= selectedTask && selectedTask._id.toString() === service._id.toString() ? 'true' : 'false' %>"
+                            ><%= service.titleService || 'Untitled service' %></button>
+                          </li>
+                        <% }); %>
+                      </ul>
+                    <% } else { %>
+                      <p class="company-task-empty">No services yet.</p>
+                    <% } %>
+                  </aside>
+                </div>
+          </td>
           <td id="conteudo" name="conteudo" style="width: 80%;" >
               <input type="hidden" id="senha" name="senha" value="<%=senha%>"  />
               <input type="hidden" id="email" name="email" value="<%=email%>"  />
@@ -24,27 +54,82 @@
               <input type="hidden" id="typeuser" name="typeuser" value="contractor" />
               <input type="hidden" id="LoginContractor" name="LoginContractor" value="<%=Login%>" />
               <input type="hidden" id="column" name="column" value="post" />
-              <input type="hidden" id="count" name="count" value="<%=count.length+1%>" />
-              <h3><b>Create Service</b></h3><br />
-              <input type="text" id="titleService" name="titleService" placeholder="Title" style="width: 50%;" required /><br /><br />
-              <textarea id="description" name="description" placeholder="Description for Service" rows="15" cols="50" style="width: 70%;" required></textarea><br /><br />
-              <select style="width: 20%;" name="tipoPagamento" id="tipoPagamento" required>
-                <option value="" selected ></option>
-                <option value="PIX" >Instant Payment</option>
-                <option value="Bitcoin" >Bitcoin</option>
-                <option value="bancodeposito" >Bank transfer</option>
-              </select><br /><br />
-              $<input type="text" id="valor" name="valor" placeholder="Service payment" style="width: 50%;" required /><br />
-              <input type="text" id="gitLocal" name="gitLocal" placeholder="Project repository on GitHub" style="width: 50%; margin-left: 18;" required /><br />
-              <input type="text" id="urlDoc" name="urlDoc" placeholder="URL of the project description document" style="width: 50%; margin-left: 18;" required /><br />
-              <br />
-              <input type="submit" id="taskServ" name="taskServ" style="width: 15%;" value="Save Service" />
+              <input type="hidden" id="count" name="count" value="<%=count.length+1%>" />                
+                <section class="company-task-form">
+                  <h3 id="serviceFormTitle"><b><%= selectedTask ? 'Edit Service' : 'Create Service' %></b></h3><br />
+                  <input type="hidden" id="selectedTaskId" name="selectedTaskId" value="<%= selectedTask ? selectedTask._id : '' %>" />
+                  <input type="text" id="titleService" name="titleService" placeholder="Title" style="width: 50%;" value="<%= selectedTask ? selectedTask.titleService : '' %>" required /><br /><br />
+                  <textarea id="description" name="description" placeholder="Description for Service" rows="15" cols="50" style="width: 70%;" required><%= selectedTask ? selectedTask.description : '' %></textarea><br /><br />
+                  <select style="width: 20%;" name="tipoPagamento" id="tipoPagamento" required>
+                    <option value="" <%= !selectedTask || !selectedTask.tipoPagamento ? 'selected' : '' %>></option>
+                    <option value="PIX" <%= selectedTask && selectedTask.tipoPagamento === 'PIX' ? 'selected' : '' %>>Instant Payment</option>
+                    <option value="Bitcoin" <%= selectedTask && selectedTask.tipoPagamento === 'Bitcoin' ? 'selected' : '' %>>Bitcoin</option>
+                    <option value="bancodeposito" <%= selectedTask && selectedTask.tipoPagamento === 'bancodeposito' ? 'selected' : '' %>>Bank transfer</option>
+                  </select><br /><br />
+                  $<input type="text" id="valor" name="valor" placeholder="Service payment" style="width: 50%;" value="<%= selectedTask ? selectedTask.valor : '' %>" required /><br />
+                  <input type="text" id="gitLocal" name="gitLocal" placeholder="Project repository on GitHub" style="width: 50%; margin-left: 18;" value="<%= selectedTask ? selectedTask.gitLocal : '' %>" required /><br />
+                  <input type="text" id="urlDoc" name="urlDoc" placeholder="URL of the project description document" style="width: 50%; margin-left: 18;" value="<%= selectedTask ? selectedTask.urlDoc : '' %>" required /><br />
+                  <br />
+                  <input type="submit" id="taskServ" name="taskServ" style="width: 20%;" value="<%= selectedTask ? 'Update Service' : 'Save Service' %>" />
+                </section>
           </td>
         </tr>
       </table>  
       </form><br /> <br />   
+      <script>
+        (function() {
+          var formFields = {
+            titleService: document.getElementById("titleService"),
+            description: document.getElementById("description"),
+            tipoPagamento: document.getElementById("tipoPagamento"),
+            valor: document.getElementById("valor"),
+            gitLocal: document.getElementById("gitLocal"),
+            urlDoc: document.getElementById("urlDoc")
+          };
+          var selectedTaskId = document.getElementById("selectedTaskId");
+          var saveButton = document.getElementById("taskServ");
+          var formTitle = document.getElementById("serviceFormTitle");
+
+          function selectService(serviceButton) {
+            selectedTaskId.value = serviceButton.dataset.taskId;
+            formFields.titleService.value = serviceButton.dataset.titleService;
+            formFields.description.value = serviceButton.dataset.description;
+            formFields.tipoPagamento.value = serviceButton.dataset.tipoPagamento;
+            formFields.valor.value = serviceButton.dataset.valor;
+            formFields.gitLocal.value = serviceButton.dataset.gitLocal;
+            formFields.urlDoc.value = serviceButton.dataset.urlDoc;
+            saveButton.value = "Update Service";
+            formTitle.textContent = "Edit Service";
+
+            document.querySelectorAll(".service-list-item").forEach(function(button) {
+              var isSelected = button === serviceButton;
+              button.classList.toggle("is-selected", isSelected);
+              button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+            });
+          }
+
+          document.querySelectorAll(".service-list-item").forEach(function(button) {
+            button.addEventListener("click", function() {
+              selectService(button);
+            });
+          });
+
+          document.getElementById("newService").addEventListener("click", function() {
+            selectedTaskId.value = "";
+            Object.keys(formFields).forEach(function(field) {
+              formFields[field].value = "";
+            });
+            saveButton.value = "Save Service";
+            formTitle.textContent = "Create Service";
+            document.querySelectorAll(".service-list-item").forEach(function(button) {
+              button.classList.remove("is-selected");
+              button.setAttribute("aria-pressed", "false");
+            });
+          });
+        })();
+      </script>
        <% if (msg) { %>
-          <p class="payment-save-success" role="<%= msg === 'Please fill in all fields and select a payment method.' ? 'alert' : 'status' %>" aria-live="polite"><%= msg %></p>
+          <p class="payment-save-success" role="<%= msgRole || 'status' %>" aria-live="polite"><%= msg %></p>
           <script>
             window.setTimeout(function() {
               var message = document.querySelector(".payment-save-success");

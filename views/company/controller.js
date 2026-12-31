@@ -28,8 +28,11 @@ async function gerarQrChavePix(chave) {
 async function handleCreateTask(req, models) {
     const { task, contratante } = models;
     let msg = "";
+    let msgRole = "status";
 
-    if (req.query.taskServ == "Save Service" || req.query.taskServ == "Salvar Serviço") {
+    if (req.query.taskServ == "Save Service" ||
+        req.query.taskServ == "Update Service" ||
+        req.query.taskServ == "Salvar Serviço") {
         const requiredServiceFields = [
             req.query.titleService,
             req.query.description,
@@ -44,8 +47,36 @@ async function handleCreateTask(req, models) {
 
         if (!formIsComplete) {
             msg = "Please fill in all fields and select a payment method.";
+            msgRole = "alert";
+        } else if (req.query.selectedTaskId) {
+            try {
+                const updatedTask = await task.findOneAndUpdate(
+                    { _id: req.query.selectedTaskId, email: req.query.email },
+                    {
+                        $set: {
+                            titleService: req.query.titleService,
+                            description: req.query.description,
+                            valor: req.query.valor,
+                            tipoPagamento: req.query.tipoPagamento,
+                            gitLocal: req.query.gitLocal,
+                            urlDoc: req.query.urlDoc
+                        }
+                    },
+                    { new: true, runValidators: true }
+                ).exec();
+
+                if (updatedTask) {
+                    msg = "service updated successfully";
+                } else {
+                    msg = "Service not found or you do not have permission to edit it.";
+                    msgRole = "alert";
+                }
+            } catch (error) {
+                console.error("Erro ao atualizar serviço:", error);
+                msg = "Unable to update service.";
+                msgRole = "alert";
+            }
         } else {
-            msg = "service saved successfully";
             try {
                 await task.collection.insertMany([
                     {
@@ -66,16 +97,19 @@ async function handleCreateTask(req, models) {
                     }
                 ]);
                 msg = "task salva";
-                console.log(msg);
             } catch (error) {
-                console.log(error);
+                console.error("Erro ao salvar serviço:", error);
+                msg = "Unable to save service.";
+                msgRole = "alert";
             }
         }
     }
 
     const tasks = await task.find({ email: req.query.email }).sort({ "_id": 1 }).exec();
     const contractors = await contratante.find({ email: req.query.email }).sort({ "_id": 1 }).exec();
-    
+    const selectedTask = req.query.selectedTaskId
+        ? tasks.find(item => item._id.toString() === req.query.selectedTaskId)
+        : null;
     const login = req.query.email.split("@");
     
     return {
@@ -87,7 +121,9 @@ async function handleCreateTask(req, models) {
             Login: login[0],
             email: req.query.email,
             senha: req.query.senha,
-            msg: msg
+            msg: msg,
+            msgRole: msgRole,
+            selectedTask: selectedTask
         }
     };
 }
@@ -439,7 +475,10 @@ async function handleConcluidos(req, models, { salvarLancamentoContabilidade }) 
                 }
             }
 
-            updateFields.column = "postEnd";
+            if(req.query.comprovante !== undefined && req.query.comprovantePlataforma !== undefined){
+                updateFields.column = "postEnd";
+            }
+            
 
             await task.updateOne(filtro, {
                 $set: updateFields
